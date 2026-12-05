@@ -51,3 +51,23 @@ def test_score_clips_to_ranges_and_has_all_heads():
     assert out.word == [10.0, 10.0]
     assert set(out.utt) == set(UTT_TARGETS) and all(v == 0.0 for v in out.utt.values())
     assert out.completeness == 7.5  # 1 of 4 phones deleted
+
+
+def _even_analysis(n_words: int) -> V2Analysis:
+    """Words of one phone each, evenly spaced: same pace whatever the length."""
+    return V2Analysis([
+        WordAnalysis("a", [PhoneAnalysis("æ", "æ", 10 * i, 10 * i + 5, lpp=-0.5, features=np.zeros(43))], [])
+        for i in range(n_words)
+    ], [], 10 * n_words)
+
+
+def test_utterance_length_features_stop_at_the_longest_training_utterance():
+    def feats(n: int) -> np.ndarray:
+        return utt_features(_even_analysis(n), [[2.0]] * n, [10.0] * n)
+
+    dur, n_words = 12, 16
+    short, longest, longer = feats(6), feats(10), feats(24)
+    assert (short[n_words], longest[n_words], longer[n_words]) == (6, 10, 10)
+    assert np.isclose(short[dur], 1.1)  # untouched in range: (55 frames) x 20 ms
+    # same pace, so a long reading looks like a 10-word one rather than a 24-word extrapolation
+    assert abs(longer[dur] - longest[dur]) < 0.1  # 4.7 s scaled to 1.96 s vs 1.9 s

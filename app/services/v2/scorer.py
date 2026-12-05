@@ -21,6 +21,8 @@ _PHONE_IDX = {p: i for i, p in enumerate(PHONES)}
 # rare-phone one-hots have tiny variance; unclipped z-scores reach ~200
 Z_CLIP = 10.0
 UTT_TARGETS = ("accuracy", "fluency", "prosodic", "total")
+# speechocean762 has no longer utterance; beyond it the linear utterance heads only extrapolate.
+MAX_TRAINED_WORDS = 10
 
 
 @dataclass
@@ -113,12 +115,14 @@ def utt_features(a: V2Analysis, phone_pred: list[list[float]], word_pred: list[f
     ends = [w.end for w in a.words if w.phones]
     dur = max(0.1, (max(ends) - min(starts)) * FRAME_MS / 1000) if starts else 0.1
     gaps = np.array([(s - e) * FRAME_MS / 1000 for s, e in zip(starts[1:], ends[:-1])]) if len(starts) > 1 else np.zeros(1)
+    # Longer readings are presented to the heads as a MAX_TRAINED_WORDS reading at the same pace.
+    length = min(1.0, MAX_TRAINED_WORDS / max(1, len(a.words)))
     return np.array([
         flat.mean(), flat.min(), flat.std(), (flat < 1).mean(), wp.mean(), wp.min(), wp.std(),
         np.mean([p.lpp for p in phones]) if phones else 0.0,
         sum(p.heard != p.expected for p in phones) / n, sum(p.heard == "" for p in phones) / n,
         sum(len(w.inserted) for w in a.words) / n,
-        len(phones) / dur, dur, gaps.mean(), gaps.max(), gaps.sum() / dur, len(a.words),
+        len(phones) / dur, dur * length, gaps.mean(), gaps.max(), gaps.sum() / dur, len(a.words) * length,
     ])
 
 

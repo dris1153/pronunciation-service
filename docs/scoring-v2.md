@@ -1,4 +1,4 @@
-<!-- doc-id: docs-scoring-v2 | rev: 809ff2ba -->
+<!-- doc-id: docs-scoring-v2 | rev: 16b3bac8 -->
 # Scoring v2 (phoneme-native pipeline)
 
 How `POST /api/v2/evaluate` scores speech. Instead of transcribing words and comparing text (v1), a phone-level CTC model scores each **expected** phone directly, and a small learned model turns those signals into expert-style scores.
@@ -54,6 +54,8 @@ Heard phones come from a greedy CTC decode of the whole utterance, aligned to th
 | Word | ridge on 11 aggregates of its phones | 0-10 |
 | Utterance | ridge on 17 aggregates (phone/word score stats, mismatch, deletion and insertion ratios, phones per second, pause gaps) | accuracy, fluency, prosodic, total, each 0-10 |
 | Completeness | rule | share of expected phones heard |
+
+speechocean762 utterances have at most 10 words, so a longer reference is presented to the utterance heads as 10 words: the word count and the speaking duration are scaled by `10 / words`, while pace and pause ratios are unchanged. Without this the linear heads extrapolate and a clean 24-word reading loses about 25 points.
 
 Trained on speechocean762 train (2500 utterances) with speaker-grouped out-of-fold stacking; ridge strengths, early stopping and the flag threshold use train only. Weights are plain JSON (`scorer.json`, ~620 KB) evaluated with numpy.
 
