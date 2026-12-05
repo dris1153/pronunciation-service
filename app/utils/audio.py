@@ -405,6 +405,15 @@ def load_audio_from_bytes(
             Path(wav_path).unlink(missing_ok=True)
 
 
+def warm_up_audio_decoder() -> None:
+    """Decode a tiny clip at startup, so no request pays for it."""
+    # librosa imports lazily and numba compiles on import: ~20 s on a 2 vCPU host.
+    buf = io.BytesIO()
+    # 8 kHz forces the resampler to load too.
+    sf.write(buf, np.zeros(800, dtype=np.float32), 8000, format="WAV")
+    load_audio_from_bytes(buf.getvalue())
+
+
 def load_audio_from_path(
     path: str | Path,
     target_sr: int | None = None,

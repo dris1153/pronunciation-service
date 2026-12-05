@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import io
+import subprocess
+import sys
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import numpy as np
@@ -197,3 +200,20 @@ class TestIsSilent:
 
         assert is_silent(np.array([0.0], dtype=np.float32)) is True
         assert is_silent(np.array([1.0], dtype=np.float32)) is False
+
+
+# ── warm_up_audio_decoder ────────────────────────────────────────────────────
+
+
+def test_warm_up_loads_the_lazy_decode_stack():
+    """A fresh process: librosa's loader must be imported by the warm-up, not by the first request."""
+    code = """
+import sys
+from app.utils.audio import warm_up_audio_decoder
+assert 'librosa.core.audio' not in sys.modules
+warm_up_audio_decoder()
+assert {'librosa.core.audio', 'soxr'} <= set(sys.modules)
+"""
+    r = subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).resolve().parent.parent,
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
