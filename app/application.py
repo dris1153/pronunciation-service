@@ -15,9 +15,7 @@ from app.api.routes import (
     health_router,
     ipa_router,
     model_info_router,
-    pronunciation_router,
     pronunciation_v2_router,
-    transcribe_router,
 )
 from app.core.config import get_settings
 from app.core.logging import setup_logging
@@ -25,7 +23,7 @@ from app.core.logging import setup_logging
 
 # ── Worker count guard (Phase 02 / Finding 3) ───────────────────────────────
 # Runs at module import time so multi-worker invocations crash before any
-# 1.2 GB ASR model is loaded (would OOM the container).
+# model is loaded (every worker would load its own copy).
 
 
 def _detect_worker_count() -> int:
@@ -46,7 +44,7 @@ def _detect_worker_count() -> int:
 _worker_count = _detect_worker_count()
 if _worker_count > 1:
     raise RuntimeError(
-        f"Detected {_worker_count} workers but each loads ~1.2GB ASR model. "
+        f"Detected {_worker_count} workers but each loads its own copy of the models. "
         f"Run with a single worker (WEB_CONCURRENCY=1, no --workers/-w flag) "
         f"to avoid OOM. Sources checked: WEB_CONCURRENCY, UVICORN_WORKERS, "
         f"GUNICORN_WORKERS, sys.argv."
@@ -54,18 +52,13 @@ if _worker_count > 1:
 
 
 def _verify_writable_dirs() -> None:
-    """Verify /tmp (or TMPDIR) and the model cache dir are writable.
+    """Verify /tmp (or TMPDIR) is writable (ffmpeg decodes through temp files).
 
     Aborts startup loudly via :class:`RuntimeError` if not — better to crash
     early in container logs than fail at first request with a confusing
     PermissionError mid-inference.
     """
-    settings = get_settings()
-    candidates = [
-        os.environ.get("TMPDIR", "/tmp"),
-        settings.asr_model_cache_dir,
-    ]
-    for path in candidates:
+    for path in [os.environ.get("TMPDIR", "/tmp")]:
         try:
             p = Path(path)
             p.mkdir(parents=True, exist_ok=True)
@@ -90,51 +83,33 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # immediately rather than mid-request.
     _verify_writable_dirs()
 
-    # Must run before any torch parallel work (model load) — interop threads
-    # can only be set once per process.
-    import torch
+    from app.core.concurrency import _resolve_concurrency, threads_per_slot
 
-    from app.core.concurrency import _resolve_concurrency, torch_threads_per_slot
-
-    # Affinity can't see a CFS quota (docker --cpus, Railway): set
-    # OMP_NUM_THREADS there and it wins over the computed value.
-    if not os.environ.get("OMP_NUM_THREADS"):
-        torch.set_num_threads(torch_threads_per_slot())
-    try:
-        torch.set_num_interop_threads(1)
-    except RuntimeError:
-        logger.warning("torch interop threads already initialised; left unchanged")
     logger.info(
-        "Concurrent inference slots: {} | torch threads per slot: {}",
+        "Concurrent inference slots: {} | threads per slot: {}",
         _resolve_concurrency(),
-        torch.get_num_threads(),
+        threads_per_slot(),
     )
 
     # Emit API key warning after logging is configured (not at import time)
     from app.api.dependencies import warn_if_api_key_disabled
     warn_if_api_key_disabled()
 
-    # Pre-load heavy models so the first request isn't slow
-    logger.info("Pre-loading ML models …")
-    from app.services.asr_service import get_asr_service  # noqa: F811
-    from app.services.gop_service import get_gop_service
+    # Pre-load models so the first request isn't slow
+    logger.info("Pre-loading models …")
     from app.services.ipa_service import get_ipa_service
-    from app.services.prosody_service import get_prosody_service
 
-    get_asr_service()
     get_ipa_service()
-    get_gop_service()
-    get_prosody_service()
     try:
         from app.services.v2.pronunciation_v2_service import get_pronunciation_v2_service
 
         get_pronunciation_v2_service()
-    except Exception as exc:  # noqa: BLE001 - a missing/corrupt v2 model must never take v1 down
-        logger.warning("v2 model unavailable, /api/v2 will return 503: {!r}", exc)
+    except Exception as exc:  # noqa: BLE001 - keep serving so /health can report the 503
+        logger.error("v2 model unavailable, /health and /api/v2 will return 503: {!r}", exc)
     from app.utils.audio import warm_up_audio_decoder
 
     warm_up_audio_decoder()
-    logger.info("All models loaded ✓")
+    logger.info("Models loaded ✓")
 
     # Warn early if ffmpeg is missing — required for MP3/OGG/WebM decoding
     from app.utils.audio import _check_ffmpeg_available, _resolve_ffmpeg_path
@@ -172,10 +147,8 @@ def create_app() -> FastAPI:
 
     # Register routers
     app.include_router(health_router)
-    app.include_router(pronunciation_router)
     app.include_router(pronunciation_v2_router)
     app.include_router(ipa_router)
-    app.include_router(transcribe_router)
     app.include_router(model_info_router)
 
     return app

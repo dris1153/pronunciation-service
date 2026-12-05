@@ -1,4 +1,4 @@
-<!-- doc-id: docs-internal-integration | rev: bf352fba -->
+<!-- doc-id: docs-internal-integration | rev: 1b620481 -->
 # Internal Microservice Integration Guide
 
 > **Audience:** backend developers integrating their service with this Pronunciation Validation Service over an internal network.
@@ -105,7 +105,7 @@ export async function evaluatePronunciation(opts: CallOptions) {
 
   const MAX_RETRIES = 3;
   for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
-    const resp = await fetch(`${SERVICE_URL}/api/v1/evaluate`, {
+    const resp = await fetch(`${SERVICE_URL}/api/v2/evaluate`, {
       method: "POST",
       headers,
       body: formData,
@@ -175,7 +175,7 @@ async def evaluate_pronunciation(
     async with httpx.AsyncClient(timeout=120.0) as client:
         for attempt in range(3):
             resp = await client.post(
-                f"{PRONUNCIATION_URL}/api/v1/evaluate",
+                f"{PRONUNCIATION_URL}/api/v2/evaluate",
                 headers=headers, files=files, data=data,
             )
             if resp.status_code == 503:
@@ -277,9 +277,9 @@ Leaving `SERVICE_API_KEY=""` on this service **disables** per-user keying — al
 
 ---
 
-## 10. Switching a client to `/api/v2/evaluate`
+## 10. Moving a client from `/api/v1/evaluate`
 
-Request, auth, rate limit and error codes are identical to v1; only point the client at `/api/v2/evaluate`. Before switching check what changes for your UI:
+`/api/v1/evaluate` was removed in 2.0.0 and now answers `404`. Request, auth, rate limit and error codes of `/api/v2/evaluate` are the same; point the client at it and check what changes for your UI:
 
 - `transcribed_text` is the heard IPA string (e.g. `jɛloʊ wɝd`), not the recognised words. Don't render it as a sentence.
 - `is_correct_ipa` is a learned verdict (flag-only F1 0.54 vs 0.31 for heard != expected; on speechocean762, 18% of phones are heard differently yet accepted, 0.3% heard correctly yet flagged). Never derive "wrong" by comparing `actual_ipa` with `expected_ipa` in the UI; a phone can be heard as a different symbol (`actual_ipa`) and still be accepted (accent-neutral variants), or heard correctly and flagged.

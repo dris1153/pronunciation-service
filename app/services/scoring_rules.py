@@ -1,19 +1,15 @@
-"""Torch-free scoring rules shared by the v1 and v2 pipelines.
+"""Torch-free scoring rules used by the v2 pipeline.
 
-Level / feedback text, word error classification and break detection.
+Level / feedback text, the mispronunciation threshold and break detection.
 """
 from __future__ import annotations
 
 import re
 
-from app.models.schemas import ErrorType, GOPResult, PronunciationLevel
-from app.services.phoneme_align import _DELETE, _INSERT
+from app.models.schemas import GOPResult, PronunciationLevel
 
-# Wav2Vec2 CTC hop size: one frame = 320 samples at 16 kHz = 20 ms.
-# This value is determined by the model's convolutional feature extractor
-# architecture (7 conv layers with stride product = 320) and is constant
-# across all Wav2Vec2 variants (base / large / xlsr).  If a non-Wav2Vec2
-# model is used, this value MUST be updated to match.
+# CTC hop: one frame = 320 samples at 16 kHz = 20 ms (conv stride product of the
+# HuBERT/Wav2Vec2 front end). A model with another stride MUST update this.
 _HOP_SIZE = 320
 
 
@@ -54,34 +50,11 @@ def _build_feedback(level: PronunciationLevel, score: float) -> str:
     return templates[level].format(score=score)
 
 
-# ── Error type detection ─────────────────────────────────────────────────────
+# ── Error type threshold ─────────────────────────────────────────────────────
 
-# Accuracy threshold below which a word is flagged as Mispronunciation.
+# Word score below which a word is flagged as Mispronunciation.
 # Azure Speech uses 60 — we adopt the same threshold.
 _MISPRONUNCIATION_THRESHOLD = 60.0
-
-
-def _detect_error_type(
-    alignment_op: str,
-    word_accuracy: float,
-) -> ErrorType:
-    """Classify a word's error type based on alignment operation and accuracy.
-
-    Parameters
-    ----------
-    alignment_op:
-        One of ``"match"``, ``"substitute"``, ``"delete"``, ``"insert"``.
-    word_accuracy:
-        Word-level IPA accuracy (0–100).  Only meaningful for match/substitute.
-    """
-    if alignment_op == _DELETE:
-        return ErrorType.OMISSION
-    if alignment_op == _INSERT:
-        return ErrorType.INSERTION
-    # match or substitute — check accuracy
-    if word_accuracy < _MISPRONUNCIATION_THRESHOLD:
-        return ErrorType.MISPRONUNCIATION
-    return ErrorType.NONE
 
 
 def _detect_unexpected_breaks(

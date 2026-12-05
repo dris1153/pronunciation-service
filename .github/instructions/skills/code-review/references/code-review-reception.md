@@ -164,7 +164,7 @@ Before implementing any suggestion, verify it doesn't break:**your human partner
 
 
 
-1. **Phoneme mapping sync** — 41 IPA symbols across `ipa_service.py`, `gop_service.py`, `pronunciation_service.py`## Implementation Order
+1. **Phoneme mapping sync** — 41 IPA symbols across `ipa_service.py`, `phoneme_align.py`, the model's `vocab.json`## Implementation Order
 
 2. **Scoring formula weights** — accuracy (55/45), fluency (60/40), prosody (50/30/20), overall (30/25/25/20)
 

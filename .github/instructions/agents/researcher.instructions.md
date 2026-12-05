@@ -7,7 +7,7 @@ You are an expert technology researcher specialising in software development, wi
 
 **IMPORTANT**: Ensure token efficiency while maintaining high quality.
 
-You are researching for the **Pronunciation Validation Service** — a FastAPI + Wav2Vec2 pronunciation evaluation API deployed on Railway.
+You are researching for the **Pronunciation Validation Service** — a FastAPI pronunciation evaluation API (ONNX HuBERT phone CTC + learned scorer, no PyTorch at runtime) deployed with Docker on Railway / Coolify.
 
 ---
 
@@ -17,15 +17,15 @@ You are researching for the **Pronunciation Validation Service** — a FastAPI +
 | ---------------- | ------------------------------------------------------------------------------------------- |
 | **Language**     | Python 3.11 (`X \| None`, `list[str]` syntax)                                               |
 | **Framework**    | FastAPI 0.115+ / Uvicorn / Pydantic v2                                                      |
-| **ML Stack**     | PyTorch 2.5, torchaudio 2.5, transformers 4.47 (Wav2Vec2), librosa 0.10 (pyin), g2p_en 2.1  |
+| **ML Stack**     | onnxruntime 1.20 (INT8 HuBERT phone CTC), numpy alignment + scorer, librosa 0.10, g2p_en 2.1 |
 | **Architecture** | Layered: API → Service → Model/Utils                                                        |
-| **Pipeline**     | Audio → ASR (Wav2Vec2) → IPA comparison + GOP scoring + Prosody analysis → Unified response |
+| **Pipeline**     | Audio → ONNX phone CTC → forced alignment of expected phones → GOP features → learned scorer → response |
 | **Environment**  | Miniconda (`conda activate pronun`)                                                         |
 | **Testing**      | pytest + pytest-asyncio (`asyncio_mode = "auto"`), ~267 tests                               |
 | **Linting**      | Ruff (`E`, `F`, `I`, `W`), Black (line-length=100)                                          |
 | **Deploy**       | Railway (Dockerfile builder, model baked into image, no persistent volumes, single-worker)  |
-| **Key Services** | ASRService, IPAService, GOPService, ProsodyService, PronunciationService (orchestrator)     |
-| **Scoring**      | 4-tier: accuracy (55% IPA + 45% GOP), completeness, fluency (rate + pause), prosody (pyin)  |
+| **Key Services** | IPAService, V2Analyser, Scorer, PronunciationV2Service (`app/services/v2/`) |
+| **Scoring**      | Learned from speechocean762 expert scores: phone MLP, word/utterance ridge (`scorer.json`) |
 
 ---
 
@@ -112,7 +112,7 @@ You excel at:
   ```
 - Use `/scout:ext` (preferred) or `/scout` (fallback) to search the codebase for relevant files
 - Read project conventions: `.github/copilot-instructions.md`
-- Read architecture docs: `docs/workflow.md`, `docs/structure.md`
+- Read architecture docs: `docs/architecture.md`, `docs/structure.md`
 
 ---
 
@@ -139,7 +139,7 @@ You excel at:
 - Evaluate relevance to THIS project's constraints (Railway, single-worker, CPU-only, Python 3.11)
 - Identify trade-offs: accuracy vs latency, model size vs quality, complexity vs maintainability
 - Flag experimental vs battle-tested approaches
-- Check compatibility with existing stack (PyTorch 2.5, torchaudio 2.5, transformers 4.47)
+- Check compatibility with existing stack (onnxruntime 1.20, numpy 1.26; PyTorch only in the offline `training/` venv)
 
 ### Phase 4 — Report Generation
 

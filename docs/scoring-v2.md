@@ -1,7 +1,7 @@
-<!-- doc-id: docs-scoring-v2 | rev: 16b3bac8 -->
+<!-- doc-id: docs-scoring-v2 | rev: a1bf1ea7 -->
 # Scoring v2 (phoneme-native pipeline)
 
-How `POST /api/v2/evaluate` scores speech. Instead of transcribing words and comparing text (v1), a phone-level CTC model scores each **expected** phone directly, and a small learned model turns those signals into expert-style scores.
+How `POST /api/v2/evaluate` scores speech. Instead of transcribing words and comparing text (the retired v1 pipeline, removed in 2.0.0), a phone-level CTC model scores each **expected** phone directly, and a small learned model turns those signals into expert-style scores.
 
 ```mermaid
 flowchart TD
@@ -21,7 +21,7 @@ flowchart TD
     G2 -->|no| S["Learned scorer<br/>phone MLP, then word and utterance ridge"]
     F --> S
     M --> S
-    S --> R["v1-shaped response + start_ms/end_ms"]
+    S --> R["Response with word start_ms/end_ms"]
 ```
 
 ## Model
@@ -29,7 +29,7 @@ flowchart TD
 - **Backbone:** `facebook/hubert-base-ls960` (Apache-2.0), fine-tuned for a 41-symbol IPA vocabulary plus blank, using the same symbol set as the g2p mapping (`_ARPABET_TO_IPA`). Convolutional front-end frozen, bf16, 25 000 steps (about 2 h on one GPU).
 - **Training data:** LibriSpeech `train-clean-100` only (native speech). L2 audio with canonical labels is deliberately never used: the model would learn to forgive mispronunciations.
 - **Quality:** phone error rate 1.86% on all of LibriSpeech test-clean (2620 utterances, 191 317 phones). By length, PER stays 1.2-2.6% up to 35 s. Labels come from g2p, so this measures agreement with g2p output on native read speech, not accuracy on accented speech.
-- **Runtime:** ONNX Runtime on CPU, dynamic INT8 on MatMul only (360 MB -> 116 MB); INT8 vs FP32 changes every speechocean762 metric by 0.004 or less. No PyTorch import under `app/services/v2/`.
+- **Runtime:** ONNX Runtime on CPU, dynamic INT8 on MatMul only (360 MB -> 116 MB); INT8 vs FP32 changes every speechocean762 metric by 0.004 or less. The service has no PyTorch dependency.
 - **Input contract:** 16 kHz mono float32, peak-normalised, no mean/variance normalisation (training and serving must match).
 
 ## Features and alignment
@@ -61,16 +61,16 @@ Trained on speechocean762 train (2500 utterances) with speaker-grouped out-of-fo
 
 ## From model output to response
 
-- **Curve:** utterance scores are raised to `100 x (s/10)^1.4`. The scorer predicts on the expert scale (mostly 6-10); the curve maps it onto the stricter scale v1 used so clearly wrong clips land below 60. The exponent was tuned on five synthetic clips and should be recalibrated on real learner audio. It moves speechocean762 utterance correlations by 0.005 or less.
+- **Curve:** utterance scores are raised to `100 x (s/10)^1.4`. The scorer predicts on the expert scale (mostly 6-10); the curve maps it onto the stricter scale the retired v1 used so clearly wrong clips land below 60. The exponent was tuned on five synthetic clips and should be recalibrated on real learner audio. It moves speechocean762 utterance correlations by 0.005 or less.
 - **`is_correct_ipa`:** phone score below **1.48** (of 2) is flagged. This verdict gives mispronunciation F1 0.54 on adults, against 0.31 for "heard != expected", because many differently-heard phones are accent-neutral variants. `actual_ipa` stays the raw heard phone.
-- **Word error types:** `Omission` when no phone of the word was heard, `Mispronunciation` when the word score is below 60, then `UnexpectedBreak` / `MissingBreak` from the aligned word gaps (same rules and thresholds as v1, `app/services/scoring_rules.py`).
+- **Word error types:** `Omission` when no phone of the word was heard, `Mispronunciation` when the word score is below 60, then `UnexpectedBreak` / `MissingBreak` from the aligned word gaps (`app/services/scoring_rules.py`).
 - **Gates:** silence (RMS) and "fewer than 20% of expected phones heard" return the zero-score response, because the scorer extrapolates on noise. On speechocean762 test the lowest heard share in real speech is 0.31.
 
 ## Results (speechocean762 test, 2500 utterances)
 
 Pearson correlation with expert scores unless noted. Adults = speakers aged 18+ (1220 utterances).
 
-| | v1 adults | **v2 adults** | v2 all speakers |
+| | v1 adults (retired) | **v2 adults** | v2 all speakers |
 | --- | --- | --- | --- |
 | Utterance total | 0.619 | **0.852** | 0.779 |
 | Utterance accuracy | 0.669 | **0.829** | 0.749 |

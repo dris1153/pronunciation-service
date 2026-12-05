@@ -29,7 +29,7 @@ DATASET = Path(__file__).resolve().parent.parent / "tests" / "sanity_dataset"
 
 
 def run_sanity(api_url: str, api_key: str, timeout: float) -> dict:
-    """Hit /api/v1/evaluate for every recording in the dataset."""
+    """Hit /api/v2/evaluate for every recording in the dataset."""
     if not DATASET.exists():
         raise FileNotFoundError(
             f"Dataset directory not found: {DATASET}. "
@@ -46,7 +46,7 @@ def run_sanity(api_url: str, api_key: str, timeout: float) -> dict:
 
         headers = {"X-API-Key": api_key} if api_key else {}
         resp = httpx.post(
-            f"{api_url.rstrip('/')}/api/v1/evaluate",
+            f"{api_url.rstrip('/')}/api/v2/evaluate",
             files={"audio": ("a.wav", audio, "audio/wav")},
             data={"reference_text": ref},
             headers=headers,

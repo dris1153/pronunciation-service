@@ -12,7 +12,6 @@ body:
       label: Endpoint
       options:
         - /api/v2/evaluate
-        - /api/v1/evaluate
     validations:
       required: true
   - type: input

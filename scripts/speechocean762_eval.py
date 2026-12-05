@@ -11,9 +11,9 @@ Usage:
     # Recompute the report from an existing JSONL without running the model
     python scripts/speechocean762_eval.py --out ... --report ... --report-only
 
-Calls PronunciationService._evaluate_sync directly: no HTTP, no rate limit,
+Runs the v2 phone CTC analyser + learned scorer in-process: no HTTP, no rate limit,
 no API key. Model and settings come from the environment / .env as usual.
---api v2 runs the phone CTC analyser + learned scorer (scores are zero until scorer.json exists, see training/README.md).
+Scores are zero until scorer.json exists (see training/README.md).
 """
 from __future__ import annotations
 
@@ -42,7 +42,8 @@ def _parse_args() -> argparse.Namespace:
     p.add_argument("--out", type=Path, required=True, help="JSONL predictions (appended)")
     p.add_argument("--report", type=Path, required=True, help="JSON metrics report")
     p.add_argument("--limit", type=int, default=0, help="Max utterances (0 = all)")
-    p.add_argument("--api", default="v1", choices=["v1", "v2"])
+    # only v2 remains; the flag is kept so old commands still run
+    p.add_argument("--api", default="v2", choices=["v2"])
     p.add_argument("--report-only", action="store_true")
     return p.parse_args()
 
@@ -88,33 +89,27 @@ def _read_rows(path: Path) -> list[dict]:
     return list(rows.values())
 
 
-def _make_evaluator(api: str):
+def _make_evaluator():
     """``(wav_bytes, text) -> PronunciationResponse-shaped dict``."""
-    if api == "v2":
-        from app.core.config import get_settings
-        from app.services.v2.analyser import get_v2_analyser
-        from app.services.v2.scorer import UTT_TARGETS, Scores, Scorer
-        from app.utils.audio import load_audio_from_bytes
-        from v2_interim_response import to_interim_response
+    from app.core.config import get_settings
+    from app.services.v2.analyser import get_v2_analyser
+    from app.services.v2.scorer import UTT_TARGETS, Scores, Scorer
+    from app.utils.audio import load_audio_from_bytes
+    from v2_interim_response import to_interim_response
 
-        analyser = get_v2_analyser()
-        scorer_path = Path(get_settings().phone_model_dir) / "scorer.json"
-        scorer = Scorer.load(scorer_path) if scorer_path.exists() else None  # absent while collecting training features
+    analyser = get_v2_analyser()
+    scorer_path = Path(get_settings().phone_model_dir) / "scorer.json"
+    scorer = Scorer.load(scorer_path) if scorer_path.exists() else None  # absent while collecting training features
 
-        def evaluate_v2(wav: bytes, text: str) -> dict:
-            analysis = analyser.analyse(load_audio_from_bytes(wav)[0], text)
-            if scorer is None:
-                zeros = Scores([[0.0] * len(w.phones) for w in analysis.words], [0.0] * len(analysis.words),
-                               dict.fromkeys(UTT_TARGETS, 0.0), 0.0)
-                return to_interim_response(analysis, zeros, 0.0)
-            return to_interim_response(analysis, scorer.score(analysis), scorer.mdd_threshold)
+    def evaluate_v2(wav: bytes, text: str) -> dict:
+        analysis = analyser.analyse(load_audio_from_bytes(wav)[0], text)
+        if scorer is None:
+            zeros = Scores([[0.0] * len(w.phones) for w in analysis.words], [0.0] * len(analysis.words),
+                           dict.fromkeys(UTT_TARGETS, 0.0), 0.0)
+            return to_interim_response(analysis, zeros, 0.0)
+        return to_interim_response(analysis, scorer.score(analysis), scorer.mdd_threshold)
 
-        return evaluate_v2
-
-    from app.services.pronunciation_service import get_pronunciation_service
-
-    svc = get_pronunciation_service()
-    return lambda wav, text: svc._evaluate_sync(wav, text).model_dump(mode="json")
+    return evaluate_v2
 
 
 def run(args: argparse.Namespace) -> None:
@@ -130,7 +125,7 @@ def run(args: argparse.Namespace) -> None:
     todo = [u for u in utts if u[0] not in done]
     print(f"{len(utts)} utterances, {len(done)} already scored, {len(todo)} to run")
 
-    evaluate = _make_evaluator(args.api)
+    evaluate = _make_evaluator()
     args.out.parent.mkdir(parents=True, exist_ok=True)
     start = time.perf_counter()
     with args.out.open("a", encoding="utf-8") as fh:

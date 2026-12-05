@@ -3,7 +3,7 @@
 Skipped automatically until ``scripts/generate_sanity_audio.py`` has been run
 and the dataset directories exist. The baseline JSON is compared by
 ``scripts/sanity_eval.py``; this test only enforces the band defined in
-each recording's ``expected.json``.
+each recording's ``expected.json`` for the v2 pipeline.
 """
 from __future__ import annotations
 
@@ -22,34 +22,6 @@ def _recording_dirs() -> list[Path]:
 
 
 _RECORDING_DIRS = _recording_dirs()
-
-
-@pytest.mark.skipif(
-    not _RECORDING_DIRS,
-    reason="Sanity dataset not generated. Run scripts/generate_sanity_audio.py.",
-)
-@pytest.mark.parametrize(
-    "recording_dir", _RECORDING_DIRS, ids=lambda p: p.name
-)
-@pytest.mark.asyncio
-async def test_recording_within_band(recording_dir: Path, client):
-    audio = (recording_dir / "audio.wav").read_bytes()
-    ref = (recording_dir / "reference.txt").read_text(encoding="utf-8").strip()
-    expected = json.loads(
-        (recording_dir / "expected.json").read_text(encoding="utf-8")
-    )
-
-    response = await client.post(
-        "/api/v1/evaluate",
-        files={"audio": ("a.wav", audio, "audio/wav")},
-        data={"reference_text": ref},
-    )
-    assert response.status_code == 200, response.text
-    score = response.json()["overall_score"]
-    lo, hi = expected["min_score"], expected["max_score"]
-    assert lo <= score <= hi, (
-        f"{recording_dir.name}: score={score:.1f}, expected [{lo}, {hi}]"
-    )
 
 
 def _v2_model_available() -> bool:

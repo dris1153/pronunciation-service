@@ -1,16 +1,21 @@
 """Pronunciation evaluation API routes, v2 (phone CTC model + learned scorer)."""
-# NOTE: no `from __future__ import annotations` — see pronunciation.py (slowapi + UploadFile).
+# NOTE: no `from __future__ import annotations` — slowapi's wrapper breaks
+# FastAPI's UploadFile forward-ref resolution when annotations are deferred.
 
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 
 from app.api.dependencies import get_pronunciation_v2_svc, verify_api_key
 from app.api.middleware import limiter
-from app.api.routes.pronunciation import _evaluate_rate
 from app.api.upload import evaluate_upload
+from app.core.config import get_settings
 from app.models.schemas import ErrorResponse, PronunciationResponseV2
 from app.services.v2.pronunciation_v2_service import PronunciationV2Service
 
 router = APIRouter(prefix="/api/v2", tags=["pronunciation-v2"])
+
+
+def _evaluate_rate() -> str:
+    return f"{get_settings().rate_limit_evaluate_per_minute}/minute"
 
 
 @router.post(
@@ -28,8 +33,8 @@ router = APIRouter(prefix="/api/v2", tags=["pronunciation-v2"])
     },
     summary="Evaluate pronunciation (v2)",
     description=(
-        "Same request and response shape as v1, scored by a phoneme-level model and a learned scorer, "
-        "with per-word start_ms/end_ms. `transcribed_text` is the heard IPA string. "
+        "Upload an audio file and the reference text. Scored by a phoneme-level model and "
+        "a learned scorer, with per-word start_ms/end_ms. `transcribed_text` is the heard IPA string. "
         "`phoneme_details[].is_correct_ipa` is a learned verdict, not `actual_ipa == expected_ipa`: "
         "a differently heard phone can still be accepted. "
         "Requires a valid API key in the **X-API-Key** header."

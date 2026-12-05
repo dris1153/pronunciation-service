@@ -1,17 +1,17 @@
-<!-- doc-id: docs-api | rev: 78459878 -->
+<!-- doc-id: docs-api | rev: 47da8b29 -->
 # API Reference
 
 Interactive docs: `GET /docs` (Swagger UI) and `GET /redoc`. This page is the written reference.
 
 | Endpoint | Auth | Purpose |
 | --- | --- | --- |
-| `GET /health` | no | Liveness and model-loaded flag |
+| `GET /health` | no | Liveness and model-loaded flag (`503` while the model is not loaded) |
 | `GET /docs` | no | Swagger UI |
 | `GET /api/v1/model-info` | no | Service metadata and limits |
-| `POST /api/v1/evaluate` | yes | Pronunciation score, v1 pipeline (Wav2Vec2 ASR) |
-| `POST /api/v2/evaluate` | yes | Pronunciation score, v2 pipeline (phone CTC + learned scorer) |
+| `POST /api/v2/evaluate` | yes | Pronunciation score (phone CTC + learned scorer), with word timing |
 | `GET /api/v1/text-analysis` | yes | Text to IPA with per-word phonemes |
-| `POST /api/v1/transcribe` | yes | Audio to text (v1 ASR), no scoring |
+
+Removed in 2.0.0 (now `404`): `POST /api/v1/evaluate` and `POST /api/v1/transcribe`. Use `POST /api/v2/evaluate`; the last code with them is git tag `v1-final`.
 
 ## Authentication
 
@@ -37,11 +37,15 @@ Per-end-user quotas, `X-Service-Auth` / `X-End-User-Id` headers and backend wrap
 
 ### `GET /health`
 
-Health check — returns service status and model load state. **No authentication required.**
+Health check — returns service status and model load state. **No authentication required.** Answers `503` with `"status": "unavailable"` and `"model_loaded": false` when the v2 model files are missing, so an orchestrator keeps the previous container.
 
-### `POST /api/v1/evaluate`
+```json
+{ "status": "ok", "version": "2.0.0", "model_loaded": true }
+```
 
-Evaluate pronunciation quality. **Requires `X-API-Key` header.**
+### `POST /api/v2/evaluate`
+
+Evaluate pronunciation quality. **Requires `X-API-Key` header.** Scores come from a phoneme-level model and a learned scorer, with per-word timing.
 
 **Request** (multipart/form-data):
 
@@ -52,141 +56,27 @@ Evaluate pronunciation quality. **Requires `X-API-Key` header.**
 
 > **Upload limit:** Maximum audio file size is **10 MB**. Larger files return HTTP 400.
 
-**Response** (JSON):
+The response keeps the shape of the retired v1 endpoint (removed in 2.0.0) and adds word timing. What each field means:
 
-```json
-{
-  "reference_text": "hello world",
-  "transcribed_text": "hallo world",
-  "results": {
-    "reference_ipa": "həloʊ wɝld",
-    "actual_ipa": "hɔloʊ wɝld",
-    "word_details": [
-      {
-        "word": "hello",
-        "expected_ipa": "həloʊ",
-        "actual_ipa": "hɔloʊ",
-        "phoneme_details": [
-          {
-            "expected_ipa": "h",
-            "actual_ipa": "h",
-            "is_correct_ipa": true,
-            "confidence_ipa": 1,
-            "gop_score": 59.34,
-            "gop_quality": "fair"
-          },
-          {
-            "expected_ipa": "ə",
-            "actual_ipa": "ɔ",
-            "is_correct_ipa": false,
-            "confidence_ipa": 0,
-            "gop_score": 68.51,
-            "gop_quality": "good"
-          },
-          {
-            "expected_ipa": "l",
-            "actual_ipa": "l",
-            "is_correct_ipa": true,
-            "confidence_ipa": 1,
-            "gop_score": 71.96,
-            "gop_quality": "good"
-          },
-          {
-            "expected_ipa": "oʊ",
-            "actual_ipa": "oʊ",
-            "is_correct_ipa": true,
-            "confidence_ipa": 1,
-            "gop_score": 62.88,
-            "gop_quality": "good"
-          }
-        ],
-        "ipa_accuracy": 75,
-        "word_gop_score": 65.67,
-        "word_gop_quality": "good",
-        "error_type": "Mispronunciation"
-      },
-      {
-        "word": "world",
-        "expected_ipa": "wɝld",
-        "actual_ipa": "wɝld",
-        "phoneme_details": [
-          {
-            "expected_ipa": "w",
-            "actual_ipa": "w",
-            "is_correct_ipa": true,
-            "confidence_ipa": 1,
-            "gop_score": 63.93,
-            "gop_quality": "good"
-          },
-          {
-            "expected_ipa": "ɝ",
-            "actual_ipa": "ɝ",
-            "is_correct_ipa": true,
-            "confidence_ipa": 1,
-            "gop_score": 73.6,
-            "gop_quality": "good"
-          },
-          {
-            "expected_ipa": "l",
-            "actual_ipa": "l",
-            "is_correct_ipa": true,
-            "confidence_ipa": 1,
-            "gop_score": 50.55,
-            "gop_quality": "fair"
-          },
-          {
-            "expected_ipa": "d",
-            "actual_ipa": "d",
-            "is_correct_ipa": true,
-            "confidence_ipa": 1,
-            "gop_score": 43.71,
-            "gop_quality": "fair"
-          }
-        ],
-        "ipa_accuracy": 100,
-        "word_gop_score": 57.95,
-        "word_gop_quality": "fair",
-        "error_type": "None"
-      }
-    ],
-    "overall_ipa_accuracy": 87.5,
-    "overall_gop_score": 61.81,
-    "overall_gop_quality": "good"
-  },
-  "accuracy_score": 75.94,
-  "completeness_score": 100.0,
-  "fluency_score": 92.5,
-  "prosody_score": 78.3,
-  "overall_score": 87.48,
-  "level": "excellent",
-  "feedback": "Excellent pronunciation! Your speech closely matches the reference. Score: 87.5/100."
-}
-```
-
-
-### `POST /api/v2/evaluate`
-
-Same request (multipart: `audio`, `reference_text`), same auth, rate limit, upload limits and error codes as v1. The response has the **v1 shape plus word timing**; scores come from a phoneme-level model and a learned scorer. v1 is unchanged.
-
-| Field | v2 behaviour |
+| Field | Behaviour |
 | --- | --- |
 | `results.word_details[].start_ms` / `end_ms` | **New.** Word position in the audio (ms). |
 | `transcribed_text` | The heard **IPA string**, not words (there is no word ASR). |
 | `phoneme_details[].actual_ipa` | The phone the model heard (empty = not heard). |
 | `phoneme_details[].is_correct_ipa` | Learned verdict (phone score < 1.48 of 2), **not** `actual_ipa == expected_ipa`. On speechocean762 test, 18% of phones are heard differently yet accepted (accent-neutral variants such as ɪ/i, ʌ/ɑ) and 0.3% are heard correctly yet flagged. Use it for "needs practice"; use `actual_ipa` for "what it sounded like". |
 | `phoneme_details[].gop_score` | Phone score on 0-100 (learned score x 50). |
-| `overall_score`, `accuracy_score`, `fluency_score`, `prosody_score` | Learned predictions mapped through one stricter curve, `100 x (s/10)^1.4`. Not comparable with v1 numbers. |
+| `overall_score`, `accuracy_score`, `fluency_score`, `prosody_score` | Learned predictions mapped through one stricter curve, `100 x (s/10)^1.4`. Not comparable with the retired v1 scores. |
 | `completeness_score` | Share of expected phones that were heard (rule, not learned). |
-| `error_type` | `Omission` (no phone of the word heard), `Mispronunciation` (word score < 60), then `UnexpectedBreak` / `MissingBreak` from the aligned word gaps, as in v1. `Insertion` is never set on words (same as v1). |
+| `error_type` | `Omission` (no phone of the word heard), `Mispronunciation` (word score < 60), then `UnexpectedBreak` / `MissingBreak` from the aligned word gaps. `Insertion` is never set on words. |
 
 Behaviour worth knowing:
 
 - Audio with no decodable speech (silence, noise, a different sentence; fewer than 20% of the expected phones heard) returns the zero-score response instead of a guess.
 - Words that contain no pronounceable phone (for example a lone `'`) are left out of `word_details`; a reference with no pronounceable word returns `400`.
 - Audio shorter than 25 ms, or too short to align the reference text, returns `400`.
-- If the v2 model files are not on the server the endpoint returns `503` and v1 keeps working.
+- If the v2 model files are not on the server the endpoint returns `503`.
 
-Details of the model and scoring: [scoring-v2.md](scoring-v2.md). Moving a client from v1: [internal-integration.md](internal-integration.md#10-switching-a-client-to-apiv2evaluate).
+Details of the model and scoring: [scoring-v2.md](scoring-v2.md).
 
 <details>
 <summary>Example response (real output for the sanity clip "yellow word" scored against "hello world")</summary>
@@ -337,27 +227,6 @@ Analyse English text and convert to IPA with per-word phoneme breakdown. **Requi
 }
 ```
 
-### `POST /api/v1/transcribe`
-
-Upload audio and get plain-text transcription (no scoring). **Requires `X-API-Key` header.**
-
-**Request** (multipart/form-data):
-
-| Field   | Type | Description                            |
-| ------- | ---- | -------------------------------------- |
-| `audio` | File | Audio file (wav, mp3, ogg, flac, webm) |
-
-> **Upload limit:** Maximum audio file size is **10 MB**. Larger files return HTTP 400.
-
-**Response** (JSON):
-
-```json
-{
-  "transcription": "hello world",
-  "duration_sec": 2.35
-}
-```
-
 ### `GET /api/v1/model-info`
 
 Return service metadata and capabilities. **No authentication required.**
@@ -367,9 +236,8 @@ Return service metadata and capabilities. **No authentication required.**
 ```json
 {
   "app_name": "Pronunciation Validator",
-  "app_version": "1.0.0",
-  "asr_model": "facebook/wav2vec2-base-960h",
-  "device": "cpu",
+  "app_version": "2.0.0",
+  "phone_model": "hubert-phone-ctc/model.int8.onnx",
   "sample_rate": 16000,
   "max_duration_sec": 30,
   "max_upload_mb": 10,
@@ -390,24 +258,18 @@ Return service metadata and capabilities. **No authentication required.**
 
 | Status | When |
 | --- | --- |
-| `400` | Empty or oversized upload (> 10 MB), unsupported format, audio too long (> 30 s) or too short, empty reference text, v2: reference without pronounceable words |
+| `400` | Empty or oversized upload (> 10 MB), unsupported format, audio too long (> 30 s) or too short, empty reference text, reference without pronounceable words |
 | `401` / `403` | Missing / wrong `X-API-Key` |
 | `422` | Reference text rejected by validation |
 | `429` | Rate limit exceeded (per IP, or per end user in [internal mode](internal-integration.md)) |
-| `503` | Inference queue full (`Retry-After`), or v2 model files not available |
+| `503` | Inference queue full (`Retry-After`), or model files not available |
 | `504` | Request timeout (`REQUEST_TIMEOUT_SEC`) |
 | `500` | Unexpected error |
 
 ## Example cURL
 
 ```bash
-# Evaluate pronunciation, v1 (requires API key)
-curl -X POST http://localhost:8000/api/v1/evaluate \
-  -H "X-API-Key: your-secret-api-key-here" \
-  -F "audio=@recording.wav" \
-  -F "reference_text=hello world"
-
-# Evaluate pronunciation, v2 (same request, response adds word timing)
+# Evaluate pronunciation (requires API key)
 curl -X POST http://localhost:8000/api/v2/evaluate \
   -H "X-API-Key: your-secret-api-key-here" \
   -F "audio=@recording.wav" \
@@ -416,11 +278,6 @@ curl -X POST http://localhost:8000/api/v2/evaluate \
 # Text analysis — IPA conversion (requires API key)
 curl "http://localhost:8000/api/v1/text-analysis?text=hello+world" \
   -H "X-API-Key: your-secret-api-key-here"
-
-# Transcribe audio only (requires API key)
-curl -X POST http://localhost:8000/api/v1/transcribe \
-  -H "X-API-Key: your-secret-api-key-here" \
-  -F "audio=@recording.wav"
 
 # Model info (public — no API key)
 curl http://localhost:8000/api/v1/model-info

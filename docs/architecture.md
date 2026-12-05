@@ -1,4 +1,4 @@
-<!-- doc-id: docs-architecture | rev: ec588fa9 -->
+<!-- doc-id: docs-architecture | rev: 2c88720b -->
 # Architecture
 
 ## System overview
@@ -9,50 +9,27 @@ flowchart LR
     subgraph svc["FastAPI service (one process, one worker)"]
         mw["Middleware<br/>CORS, rate limit, timeout, request id"] --> val["Auth + upload validation<br/>app/api/upload.py"]
         val --> sem["Inference semaphore<br/>queue, 503 when full"]
-        sem --> v1["v1 pipeline<br/>Wav2Vec2 ASR, g2p, GOP, pyin"]
         sem --> v2["v2 pipeline<br/>ONNX phone CTC, GOP features, learned scorer"]
-        mw --> misc["text-analysis, transcribe,<br/>model-info, health"]
+        mw --> misc["text-analysis,<br/>model-info, health"]
     end
-    v1 --> w1[("Wav2Vec2 weights<br/>baked into the image")]
     v2 --> w2[("model.int8.onnx, vocab.json, scorer.json<br/>from the HF repo at build time")]
 ```
 
-Everything runs in one process because the models are large and loaded once; extra uvicorn workers would each load their own copy. CPU inference is bounded by a semaphore (`MAX_CONCURRENT_INFERENCES`), and the blocking work runs in a worker thread so the event loop stays free.
+Everything runs in one process because the model is loaded once; extra uvicorn workers would each load their own copy. CPU inference is bounded by a semaphore (`MAX_CONCURRENT_INFERENCES`), and the blocking work runs in a worker thread so the event loop stays free.
 
-## v1 and v2 side by side
+## The v2 pipeline
 
 ```mermaid
 flowchart TB
-    subgraph V1["v1 (/api/v1/evaluate)"]
-        direction TB
-        a1["Audio"] --> b1["Wav2Vec2 ASR<br/>letters A-Z"]
-        b1 --> c1["Transcript"]
-        c1 --> d1["g2p to IPA, text alignment<br/>IPA accuracy"]
-        b1 --> e1["CTC forced alignment on letter posteriors<br/>GOP"]
-        a1 --> f1["pyin pitch<br/>prosody"]
-        d1 --> g1["Hand-tuned formulas<br/>Azure-style sub-scores"]
-        e1 --> g1
-        f1 --> g1
-    end
-    subgraph V2["v2 (/api/v2/evaluate)"]
-        direction TB
-        a2["Audio"] --> b2["HuBERT phone CTC<br/>41 IPA phones"]
-        t2["Reference text"] --> c2["g2p to expected phones"]
-        b2 --> d2["Forced alignment of the<br/>expected phones"]
-        c2 --> d2
-        d2 --> e2["GOP features + heard phones"]
-        e2 --> f2["Learned scorer<br/>trained on expert scores"]
-    end
+    a2["Audio"] --> b2["HuBERT phone CTC<br/>41 IPA phones"]
+    t2["Reference text"] --> c2["g2p to expected phones"]
+    b2 --> d2["Forced alignment of the<br/>expected phones"]
+    c2 --> d2
+    d2 --> e2["GOP features + heard phones"]
+    e2 --> f2["Learned scorer<br/>trained on expert scores"]
 ```
 
-| | v1 | v2 |
-| --- | --- | --- |
-| Unit scored | words recognised by ASR | each expected phone |
-| Phone evidence | letter posteriors | phone posteriors |
-| Scores | formulas (55% IPA + 45% GOP, sorted-min overall) | learned from speechocean762 expert scores |
-| Prosody / fluency | pyin pitch, speech rate, pauses | learned from alignment features (no pitch tracker) |
-| Runtime | PyTorch | ONNX Runtime (INT8), no PyTorch in the v2 code |
-| Latency p50 (3.4 s clip, 4 vCPU) | 381 ms | 125 ms |
+Each expected phone is scored from phone posteriors; utterance fluency and prosody are learned from alignment features (no pitch tracker). Runtime is ONNX Runtime (INT8) and numpy: the service has no PyTorch dependency. The original Wav2Vec2 pipeline (v1: word ASR, letter posteriors, hand-tuned formulas) was removed in 2.0.0; the last code with it is git tag `v1-final`.
 
 ## One v2 request
 
@@ -97,17 +74,16 @@ Value errors from the service (audio too short, reference with no pronounceable 
 
 ```mermaid
 flowchart TD
-    s0["lifespan start"] --> s1["Check TMPDIR and cache dirs are writable"]
-    s1 --> s2["Set torch threads (unless OMP_NUM_THREADS)"]
-    s2 --> s3["Warn if API_KEY is empty"]
-    s3 --> s4["Preload v1: ASR, IPA, GOP, prosody"]
+    s0["lifespan start"] --> s1["Check TMPDIR is writable"]
+    s1 --> s3["Warn if API_KEY is empty"]
+    s3 --> s4["Preload IPA (g2p)"]
     s4 --> s5{"Preload v2"}
-    s5 -->|ok| s6["ffmpeg check"]
-    s5 -->|"any error"| s5w["Log warning; /api/v2 answers 503"] --> s6
+    s5 -->|ok| s6["Warm up audio decoder, ffmpeg check"]
+    s5 -->|"any error"| s5w["Log error; /health and /api/v2 answer 503"] --> s6
     s6 --> s7["Serve"]
 ```
 
-A broken v1 model stops startup; a broken or missing v2 model never does.
+A broken or missing v2 model never stops startup: the process serves `503` on `/health`, so the orchestrator keeps the previous container.
 
 ## Code layout
 
@@ -115,17 +91,16 @@ A broken v1 model stops startup; a broken or missing v2 model never does.
 app/
   application.py            FastAPI factory + lifespan (model preload)
   api/
-    routes/                 health, ipa, model_info, pronunciation (v1), pronunciation_v2, transcribe
-    dependencies.py         API key, service lookup (v1, v2 with 503)
+    routes/                 health, ipa, model_info, pronunciation_v2
+    dependencies.py         API key, v2 service lookup (503 when missing)
     middleware.py           CORS, rate limit, timeout, exception handlers
-    upload.py               upload + reference text validation shared by v1 and v2
+    upload.py               upload + reference text validation
   core/                     config (pydantic-settings), concurrency, constants, logging
-  models/schemas.py         Pydantic schemas (v1 and additive V2 subclasses)
+  models/schemas.py         Pydantic schemas (base response shape + V2 subclasses)
   services/
-    pronunciation_service.py  v1 orchestrator
-    asr_service.py, gop_service.py, ipa_service.py, prosody_service.py   v1 components
-    phoneme_align.py        phone similarity groups + DP alignment (no torch, shared)
-    scoring_rules.py        level/feedback, error types, break detection (no torch, shared)
+    ipa_service.py          text to IPA (g2p_en), used by text-analysis and v2
+    phoneme_align.py        phone similarity groups + DP alignment
+    scoring_rules.py        level/feedback, error types, break detection
     v2/
       phone_model.py        ONNX session -> log-posteriors
       ctc_align.py          numpy CTC forced alignment
@@ -140,4 +115,4 @@ debugs/                     benchmark and diagnostics
 tests/                      pytest suite (+ synthetic sanity recordings)
 ```
 
-Details per file: [structure.md](structure.md). The v1 request flow in text form: [workflow.md](workflow.md).
+Details per file: [structure.md](structure.md).

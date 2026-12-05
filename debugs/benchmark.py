@@ -1,7 +1,7 @@
-"""Per-stage latency benchmark for the /evaluate pipeline (in-process, real models).
+"""Per-stage latency benchmark for the /api/v2/evaluate pipeline (in-process, real model).
 
 Usage:
-    python debugs/benchmark.py [--api v1|v2] [--int8] [--cpus 2] [--concurrency 1]
+    python debugs/benchmark.py [--int8] [--cpus 2] [--concurrency 1]
                                [--runs 5] [--dataset-dir tests/sanity_dataset]
 
 Each sub-directory of --dataset-dir must hold ``audio.wav`` + ``reference.txt``
@@ -9,10 +9,9 @@ Each sub-directory of --dataset-dir must hold ``audio.wav`` + ``reference.txt``
 
 --cpus pins the process to N cores, mimicking an N-vCPU VPS (Docker ``--cpus``
 is not available on every dev box). --concurrency K runs K requests in parallel
-threads, like K inference slots, and reports throughput. Torch threads default
-to N // K like the app (app.core.concurrency.torch_threads_per_slot);
---threads T overrides that. --api v2 times the torch-free ONNX phone pipeline
-(--int8 selects model.int8.onnx) and never imports torch, so its RSS is the v2-only footprint.
+threads, like K inference slots, and reports throughput. ONNX threads default
+to N // K like the app (app.core.concurrency.threads_per_slot); --threads T
+overrides that. --int8 selects model.int8.onnx.
 """
 from __future__ import annotations
 
@@ -28,7 +27,6 @@ os.environ.setdefault("DEBUG", "true")
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-V1_STAGES = ("decode", "asr", "ipa", "gop", "prosody")
 V2_STAGES = ("decode", "onnx", "align", "score")
 
 
@@ -36,12 +34,13 @@ def _parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    p.add_argument("--api", default="v1", choices=["v1", "v2"])
+    # only v2 remains; the flag is kept so old commands still run
+    p.add_argument("--api", default="v2", choices=["v2"])
     p.add_argument("--int8", action="store_true", help="v2: use the INT8 model")
     p.add_argument("--cpus", type=int, default=0, help="Pin to N cores (0 = no pinning)")
     p.add_argument(
         "--threads", type=int, default=0,
-        help="Torch threads (0 = cpus // concurrency, like the app)",
+        help="ONNX threads (0 = cpus // concurrency, like the app)",
     )
     p.add_argument("--concurrency", type=int, default=1)
     p.add_argument("--runs", type=int, default=5, help="Measured runs per sample")
@@ -127,23 +126,8 @@ def main() -> None:
     timings: list[dict] = []
     logger.remove()
     t0 = time.perf_counter()
-    if args.api == "v2":
-        stages, run = _make_v2_runner(args, threads, timings)
-        thread_info = f"ort_threads={threads or 'auto'} int8={args.int8}"
-    else:
-        import torch
-
-        if threads:
-            torch.set_num_threads(threads)
-        logger.add(
-            lambda m: timings.append(m.record["extra"]["stage_ms"]),
-            filter=lambda r: r["message"] == "evaluate_timing",
-        )
-        from app.services.pronunciation_service import get_pronunciation_service
-
-        svc = get_pronunciation_service()
-        stages, run = V1_STAGES, svc._evaluate_sync
-        thread_info = f"torch_threads={torch.get_num_threads()}"
+    stages, run = _make_v2_runner(args, threads, timings)
+    thread_info = f"ort_threads={threads or 'auto'} int8={args.int8}"
     load_s = time.perf_counter() - t0
     rss_loaded = proc.memory_info().rss / 2**20
 

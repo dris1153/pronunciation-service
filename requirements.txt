@@ -3,13 +3,9 @@ fastapi==0.115.6
 uvicorn[standard]==0.34.0
 python-multipart==0.0.20
 
-# ML / Deep Learning
-# torch and torchaudio are installed separately in Dockerfile (CPU-only build).
-# Keep these lines so local `pip install -r requirements.txt` still works.
-torch==2.5.1
-torchaudio==2.5.1
-transformers==4.47.1
-onnxruntime==1.20.1  # v2 phone model runtime (torch-free)
+# ML runtime (torch-free)
+onnxruntime==1.20.1  # v2 phone model runtime
+huggingface_hub==0.36.2  # build-time download of the v2 files (download_model.py)
 
 # Audio processing
 librosa==0.10.2.post1

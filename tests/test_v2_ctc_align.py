@@ -1,10 +1,17 @@
 """numpy CTC forced alignment must agree with torchaudio's reference implementation."""
+import json
+from pathlib import Path
+
 import numpy as np
 import pytest
-import torch
-import torchaudio.functional as taf
 
 from app.services.v2.ctc_align import forced_align
+
+# Frame paths from torchaudio.functional.forced_align (2.5.1) for the cases below, recorded once
+# so the suite needs no torch.
+TORCHAUDIO_PATHS = json.loads(
+    (Path(__file__).parent / "fixtures" / "ctc_align_torchaudio.json").read_text(encoding="utf-8")
+)
 
 
 def _random_log_probs(T: int, V: int, seed: int) -> np.ndarray:
@@ -30,8 +37,8 @@ def _frame_path(spans: list[tuple[int, int]], targets: list[int], T: int) -> lis
 def test_parity_with_torchaudio(targets, seed):
     lp = _random_log_probs(40, 12, seed)
     spans = forced_align(lp, targets)
-    ref, _ = taf.forced_align(torch.tensor(lp, dtype=torch.float32)[None], torch.tensor([targets], dtype=torch.int32))
-    assert _frame_path(spans, targets, 40) == ref[0].tolist()
+    key = f"{','.join(map(str, targets))}|{seed}"
+    assert _frame_path(spans, targets, 40) == TORCHAUDIO_PATHS[key]
 
 
 def test_tight_fit_has_no_blank_between_distinct_tokens():

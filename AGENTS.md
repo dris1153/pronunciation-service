@@ -4,11 +4,11 @@ Rules for AI coding agents working in this repository. Humans can read them too.
 
 ## Project
 
-FastAPI service that scores English pronunciation. Two pipelines share one process: v1 (`/api/v1/evaluate`, Wav2Vec2) and v2 (`/api/v2/evaluate`, ONNX phone CTC + learned scorer, no PyTorch under `app/services/v2/`). Start with [README.md](README.md) and [docs/README.md](docs/README.md). Older conventions for v1 internals are in [.github/copilot-instructions.md](.github/copilot-instructions.md).
+FastAPI service that scores English pronunciation with one pipeline, v2 (`/api/v2/evaluate`: ONNX phone CTC + learned scorer, no PyTorch in the service). The original Wav2Vec2 pipeline (v1) was removed in 2.0.0; the last code with it is git tag `v1-final`. Start with [README.md](README.md) and [docs/README.md](docs/README.md). Code conventions: [.github/copilot-instructions.md](.github/copilot-instructions.md).
 
 ## Working rules
 
-- Run `pytest tests/ -q` before committing. Two v1 sanity cases (`poor_001`, `poor_002`) are known failures.
+- Run `pytest tests/ -q` before committing. `tests/test_v2_golden.py` pins the `/api/v2/evaluate` output; regenerate its fixture only for an intended scoring change.
 - Keep files under about 200 lines, follow the existing structure ([docs/structure.md](docs/structure.md)), no features beyond the request.
 - Code, comments, commit messages and identifiers are English. Commit messages use Conventional Commits, no AI references.
 - Never commit secrets (`.env`, tokens). Model files and datasets live in `data/` (git-ignored).

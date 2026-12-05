@@ -32,8 +32,9 @@ async def test_oversized_upload_rejected(client):
     big_wav = _wav_bytes_of_size(11 * 1024 * 1024)
     assert len(big_wav) > MAX_UPLOAD_BYTES
     resp = await client.post(
-        "/api/v1/transcribe",
+        "/api/v2/evaluate",
         files={"audio": ("big.wav", big_wav, "audio/wav")},
+        data={"reference_text": "hello"},
     )
     assert resp.status_code == 400
     assert "too large" in resp.json()["detail"].lower()
@@ -42,13 +43,14 @@ async def test_oversized_upload_rejected(client):
 @pytest.mark.asyncio
 async def test_under_limit_passes_size_check(client, sample_audio_bytes, monkeypatch):
     """An 8MB file passes the size gate (other validation may still apply)."""
-    # Just check status != 400 from size logic specifically. We don't run
-    # actual ASR — small valid WAV under limit is enough.
+    # Just check status != 400 from size logic specifically — a small valid
+    # WAV under the limit is enough.
     assert len(sample_audio_bytes) < MAX_UPLOAD_BYTES
     resp = await client.post(
-        "/api/v1/transcribe",
+        "/api/v2/evaluate",
         files={"audio": ("ok.wav", sample_audio_bytes, "audio/wav")},
+        data={"reference_text": "hello"},
     )
-    # Either 200 (transcribed) or non-size-related error — but NOT a "too large" 400.
+    # Either 200 (scored) or a non-size error (e.g. 503 without model) — but NOT a "too large" 400.
     if resp.status_code == 400:
         assert "too large" not in resp.json().get("detail", "").lower()

@@ -15,7 +15,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Non-root user (Phase 01 / Finding 14)
 # ----------------------------
 RUN useradd -m -u 1000 appuser \
- && mkdir -p /app /app/tmp /app/model_cache
+ && mkdir -p /app /app/tmp
 
 # ----------------------------
 # Workdir
@@ -27,25 +27,13 @@ WORKDIR /app
 # ----------------------------
 COPY requirements.txt .
 
-# Install CPU-only PyTorch first (lighter, avoid CUDA)
 RUN pip install --no-cache-dir --upgrade pip \
- && pip install --no-cache-dir torch==2.5.1+cpu torchaudio==2.5.1+cpu \
-    --index-url https://download.pytorch.org/whl/cpu \
  && pip install --no-cache-dir -r requirements.txt
 
 # ----------------------------
 # Copy source
 # ----------------------------
 COPY . .
-
-# ----------------------------
-# Model cache config
-# ----------------------------
-ENV TRANSFORMERS_CACHE=/app/model_cache
-
-# Build arg (can override when deploy)
-ARG ASR_MODEL_NAME=facebook/wav2vec2-base-960h
-ENV ASR_MODEL_NAME=${ASR_MODEL_NAME}
 
 # ----------------------------
 # Pre-download model (bake image)

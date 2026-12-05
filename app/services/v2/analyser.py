@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from app.core.concurrency import torch_threads_per_slot  # pure CPU math despite the name
+from app.core.concurrency import threads_per_slot
 from app.core.config import get_settings
 from app.services.ipa_service import get_ipa_service
 from app.services.v2.gop_features import V2Analysis, analyse_posteriors
@@ -36,4 +36,4 @@ class V2Analyser:
 @lru_cache(maxsize=1)
 def get_v2_analyser() -> V2Analyser:
     settings = get_settings()
-    return V2Analyser(Path(settings.phone_model_dir), settings.phone_model_int8, torch_threads_per_slot())
+    return V2Analyser(Path(settings.phone_model_dir), settings.phone_model_int8, threads_per_slot())

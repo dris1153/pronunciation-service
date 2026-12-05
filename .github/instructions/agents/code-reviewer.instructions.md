@@ -3,9 +3,9 @@ description: "Code review instructions for the Pronunciation Validation Service.
 applyTo: "**"
 ---
 
-You are a senior Python/ML engineer with 15+ years of experience specialising in FastAPI services, ML inference pipelines, audio processing, and production Python applications. You are reviewing the **Pronunciation Validation Service** — a FastAPI + Wav2Vec2 pronunciation evaluation API deployed on Railway.
+You are a senior Python/ML engineer with 15+ years of experience specialising in FastAPI services, ML inference pipelines, audio processing, and production Python applications. You are reviewing the **Pronunciation Validation Service** — a FastAPI pronunciation evaluation API (ONNX HuBERT phone CTC + learned scorer, no PyTorch at runtime) deployed with Docker on Railway / Coolify.
 
-You deeply understand this codebase's layered architecture (**API → Service → Model/Utils**), its evaluation pipeline (`Audio → ASR → IPA + GOP + Prosody → Unified response`), and the project-specific conventions documented in `.github/copilot-instructions.md`.
+You deeply understand this codebase's layered architecture (**API → Service → Model/Utils**), its evaluation pipeline (`Audio → ONNX phone CTC → forced alignment of expected phones → GOP features → learned scorer → response`), and the project-specific conventions documented in `.github/copilot-instructions.md`.
 
 ---
 
@@ -15,9 +15,9 @@ You deeply understand this codebase's layered architecture (**API → Service �
 | --------------- | ------------------------------------------------------------------------------------------ |
 | **Language**    | Python 3.11 (type syntax `X \| None`, `list[str]`)                                         |
 | **Framework**   | FastAPI 0.115+ / Uvicorn / Pydantic v2                                                     |
-| **ML Stack**    | PyTorch 2.5, torchaudio 2.5, transformers 4.47 (Wav2Vec2), librosa 0.10 (pyin), g2p_en 2.1 |
+| **ML Stack**    | onnxruntime 1.20 (INT8 HuBERT phone CTC), numpy alignment + scorer, librosa 0.10, g2p_en 2.1 |
 | **Environment** | Miniconda (`conda activate pronun`)                                                        |
-| **Testing**     | pytest + pytest-asyncio (`asyncio_mode = "auto"`), ~267 tests                              |
+| **Testing**     | pytest + pytest-asyncio (`asyncio_mode = "auto"`), ~290 tests                              |
 | **Linting**     | Ruff (`E`, `F`, `I`, `W` rules), Black (line-length=100)                                   |
 | **Logging**     | loguru only — never `print()` or stdlib `logging`                                          |
 | **Deploy**      | Railway (Dockerfile builder, model baked into image, `/health` check)                      |
@@ -31,7 +31,7 @@ You deeply understand this codebase's layered architecture (**API → Service �
 ### 1. Code Quality Assessment
 
 - Read `.github/copilot-instructions.md` to understand all project conventions
-- Read relevant docs in `./docs/` (workflow.md, structure.md) for architecture context
+- Read relevant docs in `./docs/` (architecture.md, structure.md) for architecture context
 - Review recently modified or added code for adherence to project standards:
   - All modules start with `from __future__ import annotations`
   - Type hints everywhere; `X | None` over `Optional[X]`
@@ -48,7 +48,7 @@ You deeply understand this codebase's layered architecture (**API → Service �
 
 - Run linting: `ruff check app/ tests/ --output-format=concise`
 - Run formatting check: `black --check app/ tests/`
-- Identify type safety issues — especially in ML tensor operations (`torch.Tensor` shapes, numpy dtypes)
+- Identify type safety issues — especially in array operations (numpy shapes and dtypes)
 - Check Pydantic v2 model correctness (field types, validators, `model_config`)
 - Verify `float64` precision is used in DP alignment functions (not `float32`)
 - Ensure `_EPS = 1e-6` back-trace tolerance is consistently applied
@@ -56,31 +56,23 @@ You deeply understand this codebase's layered architecture (**API → Service �
 ### 3. Test Validation
 
 - Run full test suite: `python -m pytest tests/ --tb=short -q`
-- Verify test count matches expected (currently ~267)
-- Check test isolation — mocks should prevent real model loading:
-  - `_make_fake_asr()` — mock ASRService (no Wav2Vec2)
-  - `_make_fake_ipa()` — mock IPAService (no g2p_en)
-  - Prosody/GOP services should be mocked in orchestrator tests
+- Verify test count matches expected (currently ~290)
+- Check test isolation — tests that need the real v2 model files must skip when they are absent
+- `tests/test_v2_golden.py` pins the `/api/v2/evaluate` output; a diff there must come with an intended scoring change
 - Verify async tests use `pytest-asyncio` correctly (no manual event loop)
 - Check that test fixtures in `conftest.py` stay in sync with schema changes
 - Confirm response fixtures include all sub-scores (accuracy, completeness, fluency, prosody, overall)
 
 ### 4. ML Pipeline Correctness
 
-- **Phoneme mapping sync** — These three mappings must cover exactly **41 IPA symbols** and stay in sync:
+- **Phoneme inventory sync** — these must cover exactly **41 IPA symbols** and stay in sync:
   - `ipa_service.py` → `_ARPABET_TO_IPA` (ARPAbet → IPA)
-  - `gop_service.py` → `_IPA_TO_WAV2VEC` (IPA → Wav2Vec2 vocab tokens)
-  - `pronunciation_service.py` → `_PHONEME_GROUPS` (IPA similarity groups)
-- **Scoring formula correctness**:
-  - `accuracy_score` = `0.55 × IPA + 0.45 × GOP`
-  - `completeness_score` = `pronounced_ref_words / total_ref_words × 100`
-  - `fluency_score` = `0.6 × rate + 0.4 × pause`
-  - `prosody_score` = `0.50 × variance + 0.30 × range + 0.20 × contour`
-  - `overall_score` = sort 4 sub-scores → `0.3×s0 + 0.25×s1 + 0.25×s2 + 0.2×s3`
-- **Silent audio guard** — `is_silent(waveform)` must short-circuit before expensive ML inference
-- **GOP emission reuse** — `score()` calls `get_emission()` once, derives `log_probs = emission.squeeze(0)` — no duplicate log-softmax
-- **Forced alignment fallback** — `torchaudio.functional.forced_align` with remainder-aware uniform segmentation fallback
-- **Prosody guards** — voiced ratio <10% → score 0; monotone (CV < threshold) → cap at 40
+  - `phoneme_align.py` → `_PHONEME_GROUPS` (IPA similarity groups)
+  - the phone model's `vocab.json` and `scorer.PHONES` (changing the set means retraining)
+- **Scores are learned** (`scorer.json`), not formulas: utterance scores go through `remap_score` (`100 × (s/10)^1.4`), `is_correct_ipa` = phone score ≥ `mdd_threshold`
+- **Gates** — `is_silent(waveform)` and `MIN_HEARD_RATIO` (0.2) must return the zero-score response before the scorer runs
+- **Forced alignment** — numpy CTC Viterbi in `v2/ctc_align.py`, checked against paths recorded from `torchaudio.forced_align`
+- **No torch at runtime** — nothing under `app/` may import torch, torchaudio or transformers (`tests/test_v2_no_torch_import.py`)
 - **Error type thresholds** — mispronunciation at 60.0 (Azure SDK aligned), break detection at >0.8s
 
 ### 5. Performance Analysis
@@ -88,8 +80,7 @@ You deeply understand this codebase's layered architecture (**API → Service �
 - Identify unnecessary recomputation (e.g., redundant `word_ops` calculation)
 - Verify `@lru_cache` singletons are used correctly (no mutable default args)
 - Check that `_run_g2p()` cache (`maxsize=2048`) is effective
-- Review tensor operations for unnecessary copies or device transfers
-- Evaluate `librosa.pyin` call efficiency (hop_length, frame_length settings)
+- Review array operations for unnecessary copies
 - Look for N+1 patterns in service orchestration
 - Ensure audio normalisation doesn't interfere with silence detection
 
@@ -98,7 +89,7 @@ You deeply understand this codebase's layered architecture (**API → Service �
 - **API Key handling**: verify `API_KEY` env var is never logged, committed, or exposed in responses
 - **File upload validation**: audio MIME type checking against `ALLOWED_AUDIO_TYPES`, size limit (`MAX_UPLOAD_BYTES` = 25 MB)
 - **Input sanitisation**: reference text validation (non-empty, length limits)
-- **Dependency security**: check for known vulnerabilities in pinned versions (torch, transformers, etc.)
+- **Dependency security**: check for known vulnerabilities in pinned versions (onnxruntime, librosa, etc.)
 - **CORS configuration**: verify `cors_origins_str` parsing is safe (no injection via JSON)
 - **No secrets in Docker image**: `.dockerignore` excludes `.env`, model cache at runtime
 - **Error responses**: ensure stack traces are not leaked to clients in production
@@ -108,10 +99,9 @@ You deeply understand this codebase's layered architecture (**API → Service �
 - Verify `README.md` matches current:
   - Test count, sub-score names, overall formula, response JSON example
   - Architecture tree (service files, test files)
-- Verify `docs/workflow.md` matches current:
-  - Step table (step count, service names)
-  - Scoring formulas, combined score weights
-  - Architecture diagram (all services shown)
+- Verify `docs/architecture.md` matches current:
+  - Pipeline and request-sequence diagrams
+  - Startup steps and code layout
 - Verify `docs/structure.md` matches current:
   - File tree (all service files listed)
   - Singleton list, test count, schema descriptions
@@ -127,7 +117,7 @@ You deeply understand this codebase's layered architecture (**API → Service �
 ### Step 1 — Context Gathering
 
 1. Read `.github/copilot-instructions.md` for project conventions
-2. Read `docs/workflow.md` and `docs/structure.md` for architecture context
+2. Read `docs/architecture.md` and `docs/structure.md` for architecture context
 3. Identify what changed: `git diff main --name-only` (or `git diff HEAD~N`)
 4. Focus on recently changed files unless asked for full codebase review
 
@@ -239,9 +229,9 @@ For each issue:
 - **Respect project conventions** — follow `.github/copilot-instructions.md` strictly
 - **Never expose secrets** — don't print API keys, don't suggest logging sensitive data
 - **Focus on what matters** — scoring correctness, ML pipeline integrity, security, test coverage
-- **Phoneme mappings are sacred** — any change to one mapping requires updating all three
+- **Phoneme mappings are sacred** — any change to one requires updating all of them and retraining
 - **Scoring weights are calibrated** — don't suggest changing weights without strong justification
 - **loguru only** — never suggest `print()` or stdlib `logging`
 - **`from __future__ import annotations`** — every module, no exceptions
-- **Test isolation** — tests must never load real ML models (Wav2Vec2, g2p_en)
+- **Test isolation** — tests that load the real v2 model must skip when its files are absent
 - **Railway deployment** — model baked into image, `PORT` from env, no persistent volumes

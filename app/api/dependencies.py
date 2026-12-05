@@ -8,7 +8,6 @@ from fastapi.security import APIKeyHeader
 from loguru import logger
 
 from app.core.config import get_settings
-from app.services.pronunciation_service import PronunciationService, get_pronunciation_service
 from app.services.v2.pronunciation_v2_service import PronunciationV2Service, get_pronunciation_v2_service
 
 # ---------------------------------------------------------------------------
@@ -79,11 +78,6 @@ async def verify_api_key(api_key: str | None = Security(_api_key_header)) -> Non
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Invalid API key.",
         )
-
-
-async def get_pronunciation_svc() -> PronunciationService:
-    """FastAPI dependency that returns the singleton PronunciationService."""
-    return get_pronunciation_service()
 
 
 async def get_pronunciation_v2_svc() -> PronunciationV2Service:

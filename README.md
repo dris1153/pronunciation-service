@@ -1,4 +1,4 @@
-<!-- doc-id: readme | rev: 1429d642 -->
+<!-- doc-id: readme | rev: dd12e0fc -->
 <div align="center">
 
 # 🗣️ Pronunciation Validation Service
@@ -9,9 +9,8 @@ Upload a recording and the sentence the speaker should have said; get per-phone,
 ![Python](https://img.shields.io/badge/python-3.11-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)
 ![ONNX Runtime](https://img.shields.io/badge/ONNX_Runtime-1.20-005CED?logo=onnx&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.5_(v1)-EE4C2C?logo=pytorch&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
-![API](https://img.shields.io/badge/API-v1_%7C_v2-informational)
+![API](https://img.shields.io/badge/API-v2-informational)
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue)
 
 [Quick start](#-quick-start) · [API](#-api) · [How v2 works](#-how-v2-works) · [Results](#-results) · [Docs](#-documentation)
@@ -29,11 +28,11 @@ Given `audio` + `reference_text`, the service returns:
 - **IPA comparison**: expected vs heard phone for every phoneme of every word
 - **Scores**: accuracy, completeness, fluency, prosody and an overall score (0-100) with a level and feedback text
 - **Word error types**: `None`, `Mispronunciation`, `Omission`, `Insertion`, `UnexpectedBreak`, `MissingBreak`
-- **Word timing** (v2): `start_ms` / `end_ms` for every word
+- **Word timing**: `start_ms` / `end_ms` for every word
 
-Two pipelines run side by side, with the same request and response shape:
+Scoring runs the phoneme-native v2 pipeline (`/api/v2/evaluate`). It replaced the original Wav2Vec2 pipeline (v1), which was removed in 2.0.0; the last code with v1 is git tag `v1-final`. Measured when both still ran:
 
-| | **v1** `/api/v1/evaluate` | **v2** `/api/v2/evaluate` |
+| | **v1** (retired) | **v2** `/api/v2/evaluate` |
 | --- | --- | --- |
 | Idea | Transcribe words with Wav2Vec2, compare text, hand-tuned formulas | Score each *expected phone* with a phone-level model; a learned scorer maps it to expert-style scores |
 | Phone model | Wav2Vec2 letters (A-Z) | HuBERT-base phone CTC (41 IPA phones), ONNX INT8 |
@@ -42,7 +41,7 @@ Two pipelines run side by side, with the same request and response shape:
 | Memory after load (each alone) | 796 MB | **430 MB** |
 | Phone-score correlation with experts (adults) | 0.03 | **0.63** |
 
-v1 is unchanged and stays available. See [docs/scoring-v2.md](docs/scoring-v2.md) for why v2 exists and [docs/api.md](docs/api.md#post-apiv2evaluate) for the differences in the response.
+See [docs/scoring-v2.md](docs/scoring-v2.md) for how v2 works and [docs/api.md](docs/api.md#post-apiv2evaluate) for the response.
 
 ## 🏗️ Architecture
 
@@ -52,14 +51,12 @@ flowchart LR
     subgraph svc["FastAPI service (one process, one worker)"]
         mw["Middleware<br/>CORS, rate limit, timeout"] --> val["Auth + upload validation"]
         val --> sem["Inference semaphore<br/>queue, 503 when full"]
-        sem --> v1["v1 pipeline<br/>Wav2Vec2 ASR, g2p, GOP, pyin"]
         sem --> v2["v2 pipeline<br/>ONNX phone CTC, GOP features, learned scorer"]
     end
-    v1 --> w1[("Wav2Vec2 weights<br/>in the image")]
     v2 --> w2[("model.int8.onnx, vocab.json, scorer.json<br/>from a Hugging Face repo at build time")]
 ```
 
-More diagrams (v1 vs v2, request sequence, startup): [docs/architecture.md](docs/architecture.md).
+More diagrams (request sequence, startup): [docs/architecture.md](docs/architecture.md).
 
 ## 🔬 How v2 works
 
@@ -93,7 +90,7 @@ cp .env.example .env                                       # set API_KEY (>= 32 
 python main.py                                             # http://localhost:8000/docs
 ```
 
-The v1 model downloads from Hugging Face on first start. **v2 needs three files** in `data/models/hubert-phone-ctc/` (`model.int8.onnx`, `vocab.json`, `scorer.json`); without them `/api/v2/evaluate` answers `503` and v1 is unaffected.
+**The service needs three model files** in `data/models/hubert-phone-ctc/` (`model.int8.onnx`, `vocab.json`, `scorer.json`); without them `/api/v2/evaluate` and `/health` answer `503`.
 
 ```bash
 # fetch the v2 files from the public Hugging Face repo (no token needed)
@@ -138,12 +135,10 @@ Railway, Coolify/nixpacks, sizing and the model-publishing flow: [docs/deploymen
 
 | Endpoint | Auth | Purpose |
 | --- | --- | --- |
-| `POST /api/v2/evaluate` | 🔒 | Pronunciation score, phoneme-native pipeline, with word timing |
-| `POST /api/v1/evaluate` | 🔒 | Pronunciation score, original Wav2Vec2 pipeline |
+| `POST /api/v2/evaluate` | 🔒 | Pronunciation score with word timing |
 | `GET /api/v1/text-analysis` | 🔒 | Text to IPA with per-word phonemes |
-| `POST /api/v1/transcribe` | 🔒 | Audio to text, no scoring |
 | `GET /api/v1/model-info` | - | Service metadata and limits |
-| `GET /health` | - | Liveness |
+| `GET /health` | - | Health; `503` while the model is not loaded |
 
 🔒 = `X-API-Key` header. Limits: 10 MB upload, 30 s audio, wav / mp3 / ogg / flac / webm. Interactive docs at `/docs`. Calling from a backend with per-user rate limits: [docs/internal-integration.md](docs/internal-integration.md). Reference: [docs/api.md](docs/api.md).
 
@@ -151,7 +146,7 @@ Railway, Coolify/nixpacks, sizing and the model-publishing flow: [docs/deploymen
 
 speechocean762 test split (2500 utterances, Mandarin-L1 learners), Pearson correlation with expert scores, adults (18+):
 
-| | v1 | **v2** |
+| | v1 (retired) | **v2** |
 | --- | --- | --- |
 | Utterance total | 0.62 | **0.85** |
 | Utterance fluency | 0.63 | **0.88** |
@@ -169,8 +164,7 @@ Phone model: 1.86% phone error rate on LibriSpeech test-clean. INT8 changes ever
 | Component | Technology |
 | --- | --- |
 | Web | FastAPI, Uvicorn, Pydantic v2, slowapi |
-| v2 phone model | HuBERT-base fine-tuned for phone CTC, ONNX Runtime (INT8), numpy alignment and scorer (no PyTorch) |
-| v1 | Wav2Vec2-base-960h (PyTorch, CPU), librosa pyin prosody |
+| Phone model | HuBERT-base fine-tuned for phone CTC, ONNX Runtime (INT8), numpy alignment and scorer (no PyTorch) |
 | Text to phones | g2p_en + NLTK, 41-symbol IPA inventory |
 | Training | PyTorch + Transformers on a GPU, offline only (`training/`) |
 | Ops | Docker, Railway / Coolify, loguru, Hugging Face Hub for model artifacts |
@@ -179,11 +173,11 @@ Phone model: 1.86% phone error rate on LibriSpeech test-clean. INT8 changes ever
 
 ```
 app/            FastAPI app: api/ (routes, auth, upload), core/ (config), models/ (schemas),
-                services/ (v1 pipeline, shared alignment + scoring rules, v2/ phone pipeline), utils/
+                services/ (IPA, alignment + scoring rules, v2/ phone pipeline), utils/
 training/       Offline training and ONNX export of the v2 models (own CUDA venv)
 scripts/        speechocean762 evaluation harness, sanity set, Hugging Face upload
-debugs/         Latency / memory benchmark (v1 and v2)
-tests/          pytest suite (~460 tests) + synthetic sanity recordings
+debugs/         Latency / memory benchmark
+tests/          pytest suite (~290 tests) + synthetic sanity recordings
 docs/           Documentation
 ```
 
@@ -193,13 +187,13 @@ docs/           Documentation
 | --- | --- |
 | [API reference](docs/api.md) | Endpoints, auth, errors, examples |
 | [Architecture](docs/architecture.md) | Diagrams and code layout |
-| [Scoring v2](docs/scoring-v2.md) · [v1](docs/scoring-v1.md) | How scores are produced |
+| [Scoring](docs/scoring-v2.md) | How scores are produced |
 | [Evaluation](docs/evaluation.md) | Quality, latency, memory, tests, data plan |
 | [Training](docs/training.md) | Train, export and publish the v2 models |
 | [Configuration](docs/configuration.md) · [Deployment](docs/deployment.md) | Environment variables, Docker, Railway, Coolify |
 | [Internal integration](docs/internal-integration.md) | Backend-to-service usage, moving a client to v2 |
 
-Index of all pages: [docs/README.md](docs/README.md). There is also a bilingual single-page version in [`index.html`](index.html).
+Index of all pages: [docs/README.md](docs/README.md). The single-page [`index.html`](index.html) still describes the 1.x service.
 
 ## 🧪 Testing
 
@@ -207,7 +201,7 @@ Index of all pages: [docs/README.md](docs/README.md). There is also a bilingual 
 pytest tests/ -v
 ```
 
-Tests that need the real v2 model files skip themselves when the files are absent. Two v1 sanity cases (`poor_001`, `poor_002`) are known failures (v1 scores those clips just above their band); v2 passes both.
+Tests that need the real v2 model files skip themselves when the files are absent.
 
 ## 🤝 Contributing
 

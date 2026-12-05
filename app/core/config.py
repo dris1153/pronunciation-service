@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
 
 from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -24,15 +23,12 @@ class Settings(BaseSettings):
 
     # ── Application ──────────────────────────────────────────
     app_name: str = "Pronunciation Validator"
-    app_version: str = "1.0.0"
+    app_version: str = "2.0.0"
     app_host: str = "0.0.0.0"
     port: int = 8000
     debug: bool = False
 
     # ── Model ────────────────────────────────────────────────
-    asr_model_name: str = "facebook/wav2vec2-base-960h"
-    asr_model_cache_dir: str = "./model_cache"
-    device: str = "cpu"  # "cpu" | "cuda"
     # v2 phone CTC model: directory with model.onnx + vocab.json
     phone_model_dir: str = "./data/models/hubert-phone-ctc"
     phone_model_int8: bool = True  # model.int8.onnx (dynamic INT8, PCC drop <= 0.01); False = model.onnx FP32
@@ -40,15 +36,6 @@ class Settings(BaseSettings):
     # ── Audio ────────────────────────────────────────────────
     audio_sample_rate: int = 16000
     audio_max_duration_sec: int = 30
-
-    # ── Prosody ──────────────────────────────────────────────
-    prosody_pitch_min_hz: float = 65.0    # pyin fmin — ~C2
-    prosody_pitch_max_hz: float = 600.0   # pyin fmax — covers high female voice
-    prosody_monotone_threshold: float = 0.08  # Pitch CV below this → monotone
-    # Upper CV bound for variance scoring: CV >= this value → score 100.
-    # Must be strictly greater than prosody_monotone_threshold (validated at startup).
-    # Native speakers typically have CV 0.15–0.30; non-native often < 0.12.
-    prosody_pitch_cv_upper: float = 0.25
 
     # ── Security ─────────────────────────────────────────────
     # Set a non-empty string to require X-API-Key header on protected endpoints.
@@ -60,7 +47,6 @@ class Settings(BaseSettings):
     # Per-key per-minute caps. Key = IP (default) OR end-user-id when called
     # from a trusted backend with X-Service-Auth set (see service_api_key).
     rate_limit_evaluate_per_minute: int = 20
-    rate_limit_transcribe_per_minute: int = 15
     rate_limit_text_analysis_per_minute: int = 120
 
     # Service-to-service auth key (Per-User Rate Limit Redesign).
@@ -93,10 +79,6 @@ class Settings(BaseSettings):
     # Queue timeout: requests waiting > this many seconds → 503 Retry-After.
     inference_queue_timeout_sec: float = 60.0
 
-    # ── ASR backend (Phase 03 / Finding 1) ───────────────────
-    # Default = torch_fp32 until P06 sanity gate confirms torch_int8 safe.
-    inference_backend: Literal["torch_fp32", "torch_int8"] = "torch_fp32"
-
     # ── CORS ─────────────────────────────────────────────────
     # Comma-separated list of allowed origins, e.g.:
     #   CORS_ORIGINS=https://app.example.com,https://admin.example.com
@@ -120,10 +102,6 @@ class Settings(BaseSettings):
 
     # ── Logging ──────────────────────────────────────────────
     log_level: str = "INFO"
-
-    @property
-    def model_cache_path(self) -> Path:
-        return Path(self.asr_model_cache_dir)
 
     # ── Validators ───────────────────────────────────────────
 
@@ -161,8 +139,5 @@ def get_settings() -> Settings:
     # Log resolved .env path on first load for easier debugging
     from loguru import logger
     logger.debug(".env path resolved to: {}", _ENV_FILE)
-    logger.debug(
-        "ASR model: {}  |  device: {}  |  port: {}",
-        settings.asr_model_name, settings.device, settings.port,
-    )
+    logger.debug("Phone model: {}  |  port: {}", settings.phone_model_dir, settings.port)
     return settings

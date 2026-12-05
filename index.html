@@ -686,6 +686,10 @@
 
     <!-- ── 1. OVERVIEW ───────────────────────────────────────── -->
     <section id="overview">
+      <div class="callout warning">
+        <strong>Outdated: describes the 1.x service</strong>
+        <span>Version 2.0.0 removed the v1 pipeline: <code>POST /api/v1/evaluate</code> and <code>POST /api/v1/transcribe</code> now answer 404, and the Wav2Vec2, GOP and prosody sections below no longer apply. Use <code>POST /api/v2/evaluate</code>; current docs are <code>README.md</code> and <code>docs/</code>.</span>
+      </div>
       <h1 data-i18n="s1_h1">Pronunciation Validation Service</h1>
       <p class="lead" data-i18n="s1_lead">
         REST API that scores English pronunciation by comparing audio recordings

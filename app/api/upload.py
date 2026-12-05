@@ -1,4 +1,4 @@
-"""Upload validation shared by the v1 and v2 evaluate routes."""
+"""Upload and reference-text validation for the evaluate route."""
 import time
 from collections.abc import Awaitable, Callable
 from typing import TypeVar

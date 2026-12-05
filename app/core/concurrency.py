@@ -49,8 +49,8 @@ def _resolve_concurrency() -> int:
     return override if override > 0 else _detect_available_cpus()
 
 
-def torch_threads_per_slot() -> int:
-    """Torch intra-op threads per inference slot, so slots × threads ≈ cores.
+def threads_per_slot() -> int:
+    """ONNX Runtime intra-op threads per inference slot, so slots × threads ≈ cores.
 
     Without a cap every concurrent job spawns one thread per core and they
     oversubscribe the CPU.

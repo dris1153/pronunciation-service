@@ -1,0 +1,2204 @@
+{
+ "good_001_phrase|hello world": {
+  "reference_text": "hello world",
+  "transcribed_text": "hɛloʊ wɝld",
+  "results": {
+   "reference_ipa": "həloʊ wɝld",
+   "actual_ipa": "hɛloʊ wɝld",
+   "word_details": [
+    {
+     "word": "hello",
+     "expected_ipa": "həloʊ",
+     "actual_ipa": "hɛloʊ",
+     "phoneme_details": [
+      {
+       "expected_ipa": "h",
+       "actual_ipa": "h",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.76,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ə",
+       "actual_ipa": "ɛ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 0.0,
+       "gop_score": 95.43,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "l",
+       "actual_ipa": "l",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 97.04,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "oʊ",
+       "actual_ipa": "oʊ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.05,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 99.23,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 100,
+     "end_ms": 400
+    },
+    {
+     "word": "world",
+     "expected_ipa": "wɝld",
+     "actual_ipa": "wɝld",
+     "phoneme_details": [
+      {
+       "expected_ipa": "w",
+       "actual_ipa": "w",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.84,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ɝ",
+       "actual_ipa": "ɝ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 97.5,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "l",
+       "actual_ipa": "l",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.54,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "d",
+       "actual_ipa": "d",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 98.26,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 98.07,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 580,
+     "end_ms": 1040
+    }
+   ],
+   "overall_ipa_accuracy": 100.0,
+   "overall_gop_score": 98.3,
+   "overall_gop_quality": "excellent"
+  },
+  "accuracy_score": 90.05,
+  "completeness_score": 100.0,
+  "fluency_score": 89.44,
+  "prosody_score": 85.19,
+  "overall_score": 84.37,
+  "level": "excellent",
+  "feedback": "Excellent pronunciation! Your speech closely matches the reference. Score: 84.4/100."
+ },
+ "good_002_sentence|the quick brown fox jumps over the lazy dog": {
+  "reference_text": "the quick brown fox jumps over the lazy dog",
+  "transcribed_text": "ðə kwɪk bɹaʊn fɑks dʒʌmps oʊvɚ ðə leɪzi dɔɡ",
+  "results": {
+   "reference_ipa": "ðə kwɪk bɹaʊn fɑks dʒʌmps oʊvɚ ðə leɪzi dɔɡ",
+   "actual_ipa": "ðə kwɪk bɹaʊn fɑks dʒʌmps oʊvɚ ðə leɪzi dɔɡ",
+   "word_details": [
+    {
+     "word": "the",
+     "expected_ipa": "ðə",
+     "actual_ipa": "ðə",
+     "phoneme_details": [
+      {
+       "expected_ipa": "ð",
+       "actual_ipa": "ð",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 98.52,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ə",
+       "actual_ipa": "ə",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.93,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 80,
+     "end_ms": 160
+    },
+    {
+     "word": "quick",
+     "expected_ipa": "kwɪk",
+     "actual_ipa": "kwɪk",
+     "phoneme_details": [
+      {
+       "expected_ipa": "k",
+       "actual_ipa": "k",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.75,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "w",
+       "actual_ipa": "w",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ɪ",
+       "actual_ipa": "ɪ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "k",
+       "actual_ipa": "k",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 240,
+     "end_ms": 480
+    },
+    {
+     "word": "brown",
+     "expected_ipa": "bɹaʊn",
+     "actual_ipa": "bɹaʊn",
+     "phoneme_details": [
+      {
+       "expected_ipa": "b",
+       "actual_ipa": "b",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ɹ",
+       "actual_ipa": "ɹ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.7,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "aʊ",
+       "actual_ipa": "aʊ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 98.32,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "n",
+       "actual_ipa": "n",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 560,
+     "end_ms": 840
+    },
+    {
+     "word": "fox",
+     "expected_ipa": "fɑks",
+     "actual_ipa": "fɑks",
+     "phoneme_details": [
+      {
+       "expected_ipa": "f",
+       "actual_ipa": "f",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ɑ",
+       "actual_ipa": "ɑ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 98.58,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "k",
+       "actual_ipa": "k",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "s",
+       "actual_ipa": "s",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 99.73,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 940,
+     "end_ms": 1340
+    },
+    {
+     "word": "jumps",
+     "expected_ipa": "dʒʌmps",
+     "actual_ipa": "dʒʌmps",
+     "phoneme_details": [
+      {
+       "expected_ipa": "dʒ",
+       "actual_ipa": "dʒ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.47,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ʌ",
+       "actual_ipa": "ʌ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 97.47,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "m",
+       "actual_ipa": "m",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 98.52,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "p",
+       "actual_ipa": "p",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "s",
+       "actual_ipa": "s",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 1440,
+     "end_ms": 1720
+    },
+    {
+     "word": "over",
+     "expected_ipa": "oʊvɚ",
+     "actual_ipa": "oʊvɚ",
+     "phoneme_details": [
+      {
+       "expected_ipa": "oʊ",
+       "actual_ipa": "oʊ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.02,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "v",
+       "actual_ipa": "v",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 98.1,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ɚ",
+       "actual_ipa": "ɚ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.37,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 1800,
+     "end_ms": 1980
+    },
+    {
+     "word": "the",
+     "expected_ipa": "ðə",
+     "actual_ipa": "ðə",
+     "phoneme_details": [
+      {
+       "expected_ipa": "ð",
+       "actual_ipa": "ð",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 98.1,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ə",
+       "actual_ipa": "ə",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 2040,
+     "end_ms": 2120
+    },
+    {
+     "word": "lazy",
+     "expected_ipa": "leɪzi",
+     "actual_ipa": "leɪzi",
+     "phoneme_details": [
+      {
+       "expected_ipa": "l",
+       "actual_ipa": "l",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "eɪ",
+       "actual_ipa": "eɪ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "z",
+       "actual_ipa": "z",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 91.5,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "i",
+       "actual_ipa": "i",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.46,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 96.75,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 2180,
+     "end_ms": 2520
+    },
+    {
+     "word": "dog",
+     "expected_ipa": "dɔɡ",
+     "actual_ipa": "dɔɡ",
+     "phoneme_details": [
+      {
+       "expected_ipa": "d",
+       "actual_ipa": "d",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.19,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ɔ",
+       "actual_ipa": "ɔ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.86,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ɡ",
+       "actual_ipa": "ɡ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 98.95,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 99.06,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 2600,
+     "end_ms": 2980
+    }
+   ],
+   "overall_ipa_accuracy": 100.0,
+   "overall_gop_score": 99.16,
+   "overall_gop_quality": "excellent"
+  },
+  "accuracy_score": 84.85,
+  "completeness_score": 100.0,
+  "fluency_score": 86.05,
+  "prosody_score": 80.27,
+  "overall_score": 79.32,
+  "level": "good",
+  "feedback": "Good pronunciation overall. Minor improvements could be made on a few sounds. Score: 79.3/100."
+ },
+ "good_003_paragraph|today is a beautiful day let us go for a walk in the park": {
+  "reference_text": "today is a beautiful day let us go for a walk in the park",
+  "transcribed_text": "tudeɪ ɪz ə bjutəfəl deɪ lɛt ʌs ɡoʊ fɔɹ ə wɔk ɪn ðə pɑɹk",
+  "results": {
+   "reference_ipa": "tədeɪ ɪz ə bjutəfəl deɪ lɛt ʌs ɡoʊ fɔɹ ə wɔk ɪn ðə pɑɹk",
+   "actual_ipa": "tudeɪ ɪz ə bjutəfəl deɪ lɛt ʌs ɡoʊ fɔɹ ə wɔk ɪn ðə pɑɹk",
+   "word_details": [
+    {
+     "word": "today",
+     "expected_ipa": "tədeɪ",
+     "actual_ipa": "tudeɪ",
+     "phoneme_details": [
+      {
+       "expected_ipa": "t",
+       "actual_ipa": "t",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ə",
+       "actual_ipa": "u",
+       "is_correct_ipa": true,
+       "confidence_ipa": 0.0,
+       "gop_score": 97.7,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "d",
+       "actual_ipa": "d",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 97.86,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "eɪ",
+       "actual_ipa": "eɪ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.51,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 100,
+     "end_ms": 360
+    },
+    {
+     "word": "is",
+     "expected_ipa": "ɪz",
+     "actual_ipa": "ɪz",
+     "phoneme_details": [
+      {
+       "expected_ipa": "ɪ",
+       "actual_ipa": "ɪ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "z",
+       "actual_ipa": "z",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 93.0,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 97.3,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 500,
+     "end_ms": 580
+    },
+    {
+     "word": "a",
+     "expected_ipa": "ə",
+     "actual_ipa": "ə",
+     "phoneme_details": [
+      {
+       "expected_ipa": "ə",
+       "actual_ipa": "ə",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.53,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 660,
+     "end_ms": 680
+    },
+    {
+     "word": "beautiful",
+     "expected_ipa": "bjutəfəl",
+     "actual_ipa": "bjutəfəl",
+     "phoneme_details": [
+      {
+       "expected_ipa": "b",
+       "actual_ipa": "b",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.92,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "j",
+       "actual_ipa": "j",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.56,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "u",
+       "actual_ipa": "u",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 93.61,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "t",
+       "actual_ipa": "t",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ə",
+       "actual_ipa": "ə",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "f",
+       "actual_ipa": "f",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ə",
+       "actual_ipa": "ə",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 97.51,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "l",
+       "actual_ipa": "l",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 98.66,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 780,
+     "end_ms": 1240
+    },
+    {
+     "word": "day",
+     "expected_ipa": "deɪ",
+     "actual_ipa": "deɪ",
+     "phoneme_details": [
+      {
+       "expected_ipa": "d",
+       "actual_ipa": "d",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.18,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "eɪ",
+       "actual_ipa": "eɪ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.87,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 1300,
+     "end_ms": 1420
+    },
+    {
+     "word": "let",
+     "expected_ipa": "lɛt",
+     "actual_ipa": "lɛt",
+     "phoneme_details": [
+      {
+       "expected_ipa": "l",
+       "actual_ipa": "l",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ɛ",
+       "actual_ipa": "ɛ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 98.31,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "t",
+       "actual_ipa": "t",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.34,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 1620,
+     "end_ms": 1760
+    },
+    {
+     "word": "us",
+     "expected_ipa": "ʌs",
+     "actual_ipa": "ʌs",
+     "phoneme_details": [
+      {
+       "expected_ipa": "ʌ",
+       "actual_ipa": "ʌ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 98.73,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "s",
+       "actual_ipa": "s",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 1800,
+     "end_ms": 1900
+    },
+    {
+     "word": "go",
+     "expected_ipa": "ɡoʊ",
+     "actual_ipa": "ɡoʊ",
+     "phoneme_details": [
+      {
+       "expected_ipa": "ɡ",
+       "actual_ipa": "ɡ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "oʊ",
+       "actual_ipa": "oʊ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.62,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 1980,
+     "end_ms": 2060
+    },
+    {
+     "word": "for",
+     "expected_ipa": "fɔɹ",
+     "actual_ipa": "fɔɹ",
+     "phoneme_details": [
+      {
+       "expected_ipa": "f",
+       "actual_ipa": "f",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ɔ",
+       "actual_ipa": "ɔ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ɹ",
+       "actual_ipa": "ɹ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 98.81,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 2180,
+     "end_ms": 2300
+    },
+    {
+     "word": "a",
+     "expected_ipa": "ə",
+     "actual_ipa": "ə",
+     "phoneme_details": [
+      {
+       "expected_ipa": "ə",
+       "actual_ipa": "ə",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 98.7,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 2340,
+     "end_ms": 2380
+    },
+    {
+     "word": "walk",
+     "expected_ipa": "wɔk",
+     "actual_ipa": "wɔk",
+     "phoneme_details": [
+      {
+       "expected_ipa": "w",
+       "actual_ipa": "w",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.24,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ɔ",
+       "actual_ipa": "ɔ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.96,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "k",
+       "actual_ipa": "k",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.82,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 2460,
+     "end_ms": 2700
+    },
+    {
+     "word": "in",
+     "expected_ipa": "ɪn",
+     "actual_ipa": "ɪn",
+     "phoneme_details": [
+      {
+       "expected_ipa": "ɪ",
+       "actual_ipa": "ɪ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "n",
+       "actual_ipa": "n",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 2780,
+     "end_ms": 2840
+    },
+    {
+     "word": "the",
+     "expected_ipa": "ðə",
+     "actual_ipa": "ðə",
+     "phoneme_details": [
+      {
+       "expected_ipa": "ð",
+       "actual_ipa": "ð",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 98.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ə",
+       "actual_ipa": "ə",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.59,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 2880,
+     "end_ms": 2940
+    },
+    {
+     "word": "park",
+     "expected_ipa": "pɑɹk",
+     "actual_ipa": "pɑɹk",
+     "phoneme_details": [
+      {
+       "expected_ipa": "p",
+       "actual_ipa": "p",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ɑ",
+       "actual_ipa": "ɑ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ɹ",
+       "actual_ipa": "ɹ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 98.45,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "k",
+       "actual_ipa": "k",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 3000,
+     "end_ms": 3360
+    }
+   ],
+   "overall_ipa_accuracy": 100.0,
+   "overall_gop_score": 99.06,
+   "overall_gop_quality": "excellent"
+  },
+  "accuracy_score": 83.68,
+  "completeness_score": 100.0,
+  "fluency_score": 85.46,
+  "prosody_score": 79.15,
+  "overall_score": 78.11,
+  "level": "good",
+  "feedback": "Good pronunciation overall. Minor improvements could be made on a few sounds. Score: 78.1/100."
+ },
+ "poor_001_substitution|hello world": {
+  "reference_text": "hello world",
+  "transcribed_text": "jɛloʊ wɝd",
+  "results": {
+   "reference_ipa": "həloʊ wɝld",
+   "actual_ipa": "jɛloʊ wɝd",
+   "word_details": [
+    {
+     "word": "hello",
+     "expected_ipa": "həloʊ",
+     "actual_ipa": "jɛloʊ",
+     "phoneme_details": [
+      {
+       "expected_ipa": "h",
+       "actual_ipa": "j",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 67.56,
+       "gop_quality": "good"
+      },
+      {
+       "expected_ipa": "ə",
+       "actual_ipa": "ɛ",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 25.03,
+       "gop_quality": "poor"
+      },
+      {
+       "expected_ipa": "l",
+       "actual_ipa": "l",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 93.64,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "oʊ",
+       "actual_ipa": "oʊ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 96.7,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 50.0,
+     "word_gop_score": 58.92,
+     "word_gop_quality": "fair",
+     "error_type": "Mispronunciation",
+     "start_ms": 160,
+     "end_ms": 440
+    },
+    {
+     "word": "world",
+     "expected_ipa": "wɝld",
+     "actual_ipa": "wɝd",
+     "phoneme_details": [
+      {
+       "expected_ipa": "w",
+       "actual_ipa": "w",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 97.82,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ɝ",
+       "actual_ipa": "ɝ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 95.1,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "l",
+       "actual_ipa": "",
+       "is_correct_ipa": true,
+       "confidence_ipa": 0.0,
+       "gop_score": 85.5,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "d",
+       "actual_ipa": "d",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 91.06,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 91.64,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 560,
+     "end_ms": 920
+    }
+   ],
+   "overall_ipa_accuracy": 75.0,
+   "overall_gop_score": 81.55,
+   "overall_gop_quality": "excellent"
+  },
+  "accuracy_score": 57.26,
+  "completeness_score": 87.5,
+  "fluency_score": 74.69,
+  "prosody_score": 68.98,
+  "overall_score": 55.8,
+  "level": "fair",
+  "feedback": "Fair pronunciation. Several sounds need practice. Focus on the phonemes marked with low scores. Score: 55.8/100."
+ },
+ "poor_002_omission|the quick brown fox": {
+  "reference_text": "the quick brown fox",
+  "transcribed_text": "ðə   fɑks",
+  "results": {
+   "reference_ipa": "ðə kwɪk bɹaʊn fɑks",
+   "actual_ipa": "ðə   fɑks",
+   "word_details": [
+    {
+     "word": "the",
+     "expected_ipa": "ðə",
+     "actual_ipa": "ðə",
+     "phoneme_details": [
+      {
+       "expected_ipa": "ð",
+       "actual_ipa": "ð",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 82.98,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ə",
+       "actual_ipa": "ə",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 88.54,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 92.78,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 0,
+     "end_ms": 80
+    },
+    {
+     "word": "quick",
+     "expected_ipa": "kwɪk",
+     "actual_ipa": "",
+     "phoneme_details": [
+      {
+       "expected_ipa": "k",
+       "actual_ipa": "",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 52.45,
+       "gop_quality": "fair"
+      },
+      {
+       "expected_ipa": "w",
+       "actual_ipa": "",
+       "is_correct_ipa": true,
+       "confidence_ipa": 0.0,
+       "gop_score": 76.08,
+       "gop_quality": "good"
+      },
+      {
+       "expected_ipa": "ɪ",
+       "actual_ipa": "",
+       "is_correct_ipa": true,
+       "confidence_ipa": 0.0,
+       "gop_score": 85.43,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "k",
+       "actual_ipa": "",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 55.97,
+       "gop_quality": "fair"
+      }
+     ],
+     "ipa_accuracy": 50.0,
+     "word_gop_score": 72.69,
+     "word_gop_quality": "good",
+     "error_type": "Omission",
+     "start_ms": 80,
+     "end_ms": 180
+    },
+    {
+     "word": "brown",
+     "expected_ipa": "bɹaʊn",
+     "actual_ipa": "",
+     "phoneme_details": [
+      {
+       "expected_ipa": "b",
+       "actual_ipa": "",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 18.85,
+       "gop_quality": "poor"
+      },
+      {
+       "expected_ipa": "ɹ",
+       "actual_ipa": "",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 54.86,
+       "gop_quality": "fair"
+      },
+      {
+       "expected_ipa": "aʊ",
+       "actual_ipa": "",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 0.0,
+       "gop_quality": "poor"
+      },
+      {
+       "expected_ipa": "n",
+       "actual_ipa": "",
+       "is_correct_ipa": true,
+       "confidence_ipa": 0.0,
+       "gop_score": 74.95,
+       "gop_quality": "good"
+      }
+     ],
+     "ipa_accuracy": 25.0,
+     "word_gop_score": 36.98,
+     "word_gop_quality": "poor",
+     "error_type": "Omission",
+     "start_ms": 180,
+     "end_ms": 260
+    },
+    {
+     "word": "fox",
+     "expected_ipa": "fɑks",
+     "actual_ipa": "fɑks",
+     "phoneme_details": [
+      {
+       "expected_ipa": "f",
+       "actual_ipa": "f",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ɑ",
+       "actual_ipa": "ɑ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "k",
+       "actual_ipa": "k",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "s",
+       "actual_ipa": "s",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 99.53,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 260,
+     "end_ms": 740
+    }
+   ],
+   "overall_ipa_accuracy": 64.29,
+   "overall_gop_score": 70.72,
+   "overall_gop_quality": "good"
+  },
+  "accuracy_score": 51.09,
+  "completeness_score": 42.86,
+  "fluency_score": 92.77,
+  "prosody_score": 77.97,
+  "overall_score": 54.66,
+  "level": "fair",
+  "feedback": "Fair pronunciation. Several sounds need practice. Focus on the phonemes marked with low scores. Score: 54.7/100."
+ },
+ "good_002_sentence|the quick brown cat jumps over the lazy dog": {
+  "reference_text": "the quick brown cat jumps over the lazy dog",
+  "transcribed_text": "ðə kwɪk bɹaʊn fɑk dʒʌmps oʊvɚ ðə leɪzi dɔɡ",
+  "results": {
+   "reference_ipa": "ðə kwɪk bɹaʊn kæt dʒʌmps oʊvɚ ðə leɪzi dɔɡ",
+   "actual_ipa": "ðə kwɪk bɹaʊn fɑk dʒʌmps oʊvɚ ðə leɪzi dɔɡ",
+   "word_details": [
+    {
+     "word": "the",
+     "expected_ipa": "ðə",
+     "actual_ipa": "ðə",
+     "phoneme_details": [
+      {
+       "expected_ipa": "ð",
+       "actual_ipa": "ð",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 98.52,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ə",
+       "actual_ipa": "ə",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.93,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 80,
+     "end_ms": 160
+    },
+    {
+     "word": "quick",
+     "expected_ipa": "kwɪk",
+     "actual_ipa": "kwɪk",
+     "phoneme_details": [
+      {
+       "expected_ipa": "k",
+       "actual_ipa": "k",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.75,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "w",
+       "actual_ipa": "w",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ɪ",
+       "actual_ipa": "ɪ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "k",
+       "actual_ipa": "k",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 240,
+     "end_ms": 480
+    },
+    {
+     "word": "brown",
+     "expected_ipa": "bɹaʊn",
+     "actual_ipa": "bɹaʊn",
+     "phoneme_details": [
+      {
+       "expected_ipa": "b",
+       "actual_ipa": "b",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ɹ",
+       "actual_ipa": "ɹ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.7,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "aʊ",
+       "actual_ipa": "aʊ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 98.32,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "n",
+       "actual_ipa": "n",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.34,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 560,
+     "end_ms": 840
+    },
+    {
+     "word": "cat",
+     "expected_ipa": "kæt",
+     "actual_ipa": "fɑk",
+     "phoneme_details": [
+      {
+       "expected_ipa": "k",
+       "actual_ipa": "f",
+       "is_correct_ipa": true,
+       "confidence_ipa": 0.0,
+       "gop_score": 93.76,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "æ",
+       "actual_ipa": "ɑ",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 36.0,
+       "gop_quality": "poor"
+      },
+      {
+       "expected_ipa": "t",
+       "actual_ipa": "k",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.3,
+       "gop_score": 62.96,
+       "gop_quality": "good"
+      },
+      {
+       "expected_ipa": "",
+       "actual_ipa": "s",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 0.0,
+       "gop_quality": "poor"
+      }
+     ],
+     "ipa_accuracy": 33.33,
+     "word_gop_score": 60.09,
+     "word_gop_quality": "good",
+     "error_type": "None",
+     "start_ms": 1240,
+     "end_ms": 1340
+    },
+    {
+     "word": "jumps",
+     "expected_ipa": "dʒʌmps",
+     "actual_ipa": "dʒʌmps",
+     "phoneme_details": [
+      {
+       "expected_ipa": "dʒ",
+       "actual_ipa": "dʒ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.47,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ʌ",
+       "actual_ipa": "ʌ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 97.47,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "m",
+       "actual_ipa": "m",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 98.52,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "p",
+       "actual_ipa": "p",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "s",
+       "actual_ipa": "s",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 1440,
+     "end_ms": 1720
+    },
+    {
+     "word": "over",
+     "expected_ipa": "oʊvɚ",
+     "actual_ipa": "oʊvɚ",
+     "phoneme_details": [
+      {
+       "expected_ipa": "oʊ",
+       "actual_ipa": "oʊ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.02,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "v",
+       "actual_ipa": "v",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 98.1,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ɚ",
+       "actual_ipa": "ɚ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.37,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 1800,
+     "end_ms": 1980
+    },
+    {
+     "word": "the",
+     "expected_ipa": "ðə",
+     "actual_ipa": "ðə",
+     "phoneme_details": [
+      {
+       "expected_ipa": "ð",
+       "actual_ipa": "ð",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 98.1,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ə",
+       "actual_ipa": "ə",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 2040,
+     "end_ms": 2120
+    },
+    {
+     "word": "lazy",
+     "expected_ipa": "leɪzi",
+     "actual_ipa": "leɪzi",
+     "phoneme_details": [
+      {
+       "expected_ipa": "l",
+       "actual_ipa": "l",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "eɪ",
+       "actual_ipa": "eɪ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 100.0,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "z",
+       "actual_ipa": "z",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 91.5,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "i",
+       "actual_ipa": "i",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.46,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 96.75,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 2180,
+     "end_ms": 2520
+    },
+    {
+     "word": "dog",
+     "expected_ipa": "dɔɡ",
+     "actual_ipa": "dɔɡ",
+     "phoneme_details": [
+      {
+       "expected_ipa": "d",
+       "actual_ipa": "d",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.19,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ɔ",
+       "actual_ipa": "ɔ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 99.86,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ɡ",
+       "actual_ipa": "ɡ",
+       "is_correct_ipa": true,
+       "confidence_ipa": 1.0,
+       "gop_score": 98.95,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 99.06,
+     "word_gop_quality": "excellent",
+     "error_type": "None",
+     "start_ms": 2600,
+     "end_ms": 2980
+    }
+   ],
+   "overall_ipa_accuracy": 93.33,
+   "overall_gop_score": 95.58,
+   "overall_gop_quality": "excellent"
+  },
+  "accuracy_score": 72.96,
+  "completeness_score": 100.0,
+  "fluency_score": 81.32,
+  "prosody_score": 75.16,
+  "overall_score": 68.14,
+  "level": "good",
+  "feedback": "Good pronunciation overall. Minor improvements could be made on a few sounds. Score: 68.1/100."
+ },
+ "good_001_phrase|today is a beautiful day let us go for a walk in the park": {
+  "reference_text": "today is a beautiful day let us go for a walk in the park",
+  "transcribed_text": "   h ɛ l  oʊ   w   ɝld",
+  "results": {
+   "reference_ipa": "tədeɪ ɪz ə bjutəfəl deɪ lɛt ʌs ɡoʊ fɔɹ ə wɔk ɪn ðə pɑɹk",
+   "actual_ipa": "   h ɛ l  oʊ   w   ɝld",
+   "word_details": [
+    {
+     "word": "today",
+     "expected_ipa": "tədeɪ",
+     "actual_ipa": "",
+     "phoneme_details": [
+      {
+       "expected_ipa": "t",
+       "actual_ipa": "",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 61.92,
+       "gop_quality": "good"
+      },
+      {
+       "expected_ipa": "ə",
+       "actual_ipa": "",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 35.81,
+       "gop_quality": "poor"
+      },
+      {
+       "expected_ipa": "d",
+       "actual_ipa": "",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 40.46,
+       "gop_quality": "fair"
+      },
+      {
+       "expected_ipa": "eɪ",
+       "actual_ipa": "",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 34.9,
+       "gop_quality": "poor"
+      }
+     ],
+     "ipa_accuracy": 0.0,
+     "word_gop_score": 56.17,
+     "word_gop_quality": "fair",
+     "error_type": "Omission",
+     "start_ms": 0,
+     "end_ms": 80
+    },
+    {
+     "word": "is",
+     "expected_ipa": "ɪz",
+     "actual_ipa": "",
+     "phoneme_details": [
+      {
+       "expected_ipa": "ɪ",
+       "actual_ipa": "",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 37.42,
+       "gop_quality": "poor"
+      },
+      {
+       "expected_ipa": "z",
+       "actual_ipa": "",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 23.01,
+       "gop_quality": "poor"
+      }
+     ],
+     "ipa_accuracy": 0.0,
+     "word_gop_score": 47.17,
+     "word_gop_quality": "fair",
+     "error_type": "Omission",
+     "start_ms": 80,
+     "end_ms": 120
+    },
+    {
+     "word": "a",
+     "expected_ipa": "ə",
+     "actual_ipa": "",
+     "phoneme_details": [
+      {
+       "expected_ipa": "ə",
+       "actual_ipa": "",
+       "is_correct_ipa": true,
+       "confidence_ipa": 0.0,
+       "gop_score": 88.81,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 100.0,
+     "word_gop_quality": "excellent",
+     "error_type": "Omission",
+     "start_ms": 120,
+     "end_ms": 140
+    },
+    {
+     "word": "beautiful",
+     "expected_ipa": "bjutəfəl",
+     "actual_ipa": "h",
+     "phoneme_details": [
+      {
+       "expected_ipa": "b",
+       "actual_ipa": "",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 14.75,
+       "gop_quality": "poor"
+      },
+      {
+       "expected_ipa": "j",
+       "actual_ipa": "",
+       "is_correct_ipa": true,
+       "confidence_ipa": 0.0,
+       "gop_score": 83.85,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "u",
+       "actual_ipa": "",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 37.86,
+       "gop_quality": "poor"
+      },
+      {
+       "expected_ipa": "t",
+       "actual_ipa": "",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 35.34,
+       "gop_quality": "poor"
+      },
+      {
+       "expected_ipa": "ə",
+       "actual_ipa": "",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 15.86,
+       "gop_quality": "poor"
+      },
+      {
+       "expected_ipa": "f",
+       "actual_ipa": "h",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.3,
+       "gop_score": 51.12,
+       "gop_quality": "fair"
+      },
+      {
+       "expected_ipa": "ə",
+       "actual_ipa": "",
+       "is_correct_ipa": true,
+       "confidence_ipa": 0.0,
+       "gop_score": 75.25,
+       "gop_quality": "good"
+      },
+      {
+       "expected_ipa": "l",
+       "actual_ipa": "",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 53.82,
+       "gop_quality": "fair"
+      }
+     ],
+     "ipa_accuracy": 25.0,
+     "word_gop_score": 47.88,
+     "word_gop_quality": "fair",
+     "error_type": "Mispronunciation",
+     "start_ms": 140,
+     "end_ms": 300
+    },
+    {
+     "word": "day",
+     "expected_ipa": "deɪ",
+     "actual_ipa": "ɛ",
+     "phoneme_details": [
+      {
+       "expected_ipa": "d",
+       "actual_ipa": "",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 73.61,
+       "gop_quality": "good"
+      },
+      {
+       "expected_ipa": "eɪ",
+       "actual_ipa": "ɛ",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.3,
+       "gop_score": 33.81,
+       "gop_quality": "poor"
+      }
+     ],
+     "ipa_accuracy": 0.0,
+     "word_gop_score": 57.69,
+     "word_gop_quality": "fair",
+     "error_type": "Mispronunciation",
+     "start_ms": 300,
+     "end_ms": 400
+    },
+    {
+     "word": "let",
+     "expected_ipa": "lɛt",
+     "actual_ipa": "l",
+     "phoneme_details": [
+      {
+       "expected_ipa": "l",
+       "actual_ipa": "l",
+       "is_correct_ipa": false,
+       "confidence_ipa": 1.0,
+       "gop_score": 56.59,
+       "gop_quality": "fair"
+      },
+      {
+       "expected_ipa": "ɛ",
+       "actual_ipa": "",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 18.01,
+       "gop_quality": "poor"
+      },
+      {
+       "expected_ipa": "t",
+       "actual_ipa": "",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 69.6,
+       "gop_quality": "good"
+      }
+     ],
+     "ipa_accuracy": 0.0,
+     "word_gop_score": 51.2,
+     "word_gop_quality": "fair",
+     "error_type": "Mispronunciation",
+     "start_ms": 460,
+     "end_ms": 520
+    },
+    {
+     "word": "us",
+     "expected_ipa": "ʌs",
+     "actual_ipa": "",
+     "phoneme_details": [
+      {
+       "expected_ipa": "ʌ",
+       "actual_ipa": "",
+       "is_correct_ipa": true,
+       "confidence_ipa": 0.0,
+       "gop_score": 84.27,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "s",
+       "actual_ipa": "",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 17.96,
+       "gop_quality": "poor"
+      }
+     ],
+     "ipa_accuracy": 50.0,
+     "word_gop_score": 47.73,
+     "word_gop_quality": "fair",
+     "error_type": "Omission",
+     "start_ms": 520,
+     "end_ms": 560
+    },
+    {
+     "word": "go",
+     "expected_ipa": "ɡoʊ",
+     "actual_ipa": "oʊ",
+     "phoneme_details": [
+      {
+       "expected_ipa": "ɡ",
+       "actual_ipa": "",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 73.47,
+       "gop_quality": "good"
+      },
+      {
+       "expected_ipa": "oʊ",
+       "actual_ipa": "oʊ",
+       "is_correct_ipa": false,
+       "confidence_ipa": 1.0,
+       "gop_score": 24.33,
+       "gop_quality": "poor"
+      }
+     ],
+     "ipa_accuracy": 0.0,
+     "word_gop_score": 50.78,
+     "word_gop_quality": "fair",
+     "error_type": "Mispronunciation",
+     "start_ms": 560,
+     "end_ms": 600
+    },
+    {
+     "word": "for",
+     "expected_ipa": "fɔɹ",
+     "actual_ipa": "",
+     "phoneme_details": [
+      {
+       "expected_ipa": "f",
+       "actual_ipa": "",
+       "is_correct_ipa": true,
+       "confidence_ipa": 0.0,
+       "gop_score": 82.65,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ɔ",
+       "actual_ipa": "",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 42.64,
+       "gop_quality": "fair"
+      },
+      {
+       "expected_ipa": "ɹ",
+       "actual_ipa": "",
+       "is_correct_ipa": true,
+       "confidence_ipa": 0.0,
+       "gop_score": 80.26,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 66.67,
+     "word_gop_score": 70.62,
+     "word_gop_quality": "good",
+     "error_type": "Omission",
+     "start_ms": 600,
+     "end_ms": 720
+    },
+    {
+     "word": "a",
+     "expected_ipa": "ə",
+     "actual_ipa": "",
+     "phoneme_details": [
+      {
+       "expected_ipa": "ə",
+       "actual_ipa": "",
+       "is_correct_ipa": true,
+       "confidence_ipa": 0.0,
+       "gop_score": 82.34,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 94.1,
+     "word_gop_quality": "excellent",
+     "error_type": "Omission",
+     "start_ms": 840,
+     "end_ms": 860
+    },
+    {
+     "word": "walk",
+     "expected_ipa": "wɔk",
+     "actual_ipa": "w",
+     "phoneme_details": [
+      {
+       "expected_ipa": "w",
+       "actual_ipa": "w",
+       "is_correct_ipa": false,
+       "confidence_ipa": 1.0,
+       "gop_score": 54.67,
+       "gop_quality": "fair"
+      },
+      {
+       "expected_ipa": "ɔ",
+       "actual_ipa": "",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 13.46,
+       "gop_quality": "poor"
+      },
+      {
+       "expected_ipa": "k",
+       "actual_ipa": "",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 30.66,
+       "gop_quality": "poor"
+      }
+     ],
+     "ipa_accuracy": 0.0,
+     "word_gop_score": 42.61,
+     "word_gop_quality": "fair",
+     "error_type": "Mispronunciation",
+     "start_ms": 860,
+     "end_ms": 980
+    },
+    {
+     "word": "in",
+     "expected_ipa": "ɪn",
+     "actual_ipa": "",
+     "phoneme_details": [
+      {
+       "expected_ipa": "ɪ",
+       "actual_ipa": "",
+       "is_correct_ipa": true,
+       "confidence_ipa": 0.0,
+       "gop_score": 91.29,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "n",
+       "actual_ipa": "",
+       "is_correct_ipa": true,
+       "confidence_ipa": 0.0,
+       "gop_score": 86.14,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 98.58,
+     "word_gop_quality": "excellent",
+     "error_type": "Omission",
+     "start_ms": 980,
+     "end_ms": 1020
+    },
+    {
+     "word": "the",
+     "expected_ipa": "ðə",
+     "actual_ipa": "",
+     "phoneme_details": [
+      {
+       "expected_ipa": "ð",
+       "actual_ipa": "",
+       "is_correct_ipa": true,
+       "confidence_ipa": 0.0,
+       "gop_score": 92.09,
+       "gop_quality": "excellent"
+      },
+      {
+       "expected_ipa": "ə",
+       "actual_ipa": "",
+       "is_correct_ipa": true,
+       "confidence_ipa": 0.0,
+       "gop_score": 80.91,
+       "gop_quality": "excellent"
+      }
+     ],
+     "ipa_accuracy": 100.0,
+     "word_gop_score": 94.11,
+     "word_gop_quality": "excellent",
+     "error_type": "Omission",
+     "start_ms": 1020,
+     "end_ms": 1080
+    },
+    {
+     "word": "park",
+     "expected_ipa": "pɑɹk",
+     "actual_ipa": "ɝld",
+     "phoneme_details": [
+      {
+       "expected_ipa": "p",
+       "actual_ipa": "",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 0.0,
+       "gop_quality": "poor"
+      },
+      {
+       "expected_ipa": "ɑ",
+       "actual_ipa": "ɝ",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.3,
+       "gop_score": 0.0,
+       "gop_quality": "poor"
+      },
+      {
+       "expected_ipa": "ɹ",
+       "actual_ipa": "l",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.3,
+       "gop_score": 39.76,
+       "gop_quality": "poor"
+      },
+      {
+       "expected_ipa": "k",
+       "actual_ipa": "d",
+       "is_correct_ipa": false,
+       "confidence_ipa": 0.0,
+       "gop_score": 16.29,
+       "gop_quality": "poor"
+      }
+     ],
+     "ipa_accuracy": 0.0,
+     "word_gop_score": 28.31,
+     "word_gop_quality": "poor",
+     "error_type": "Mispronunciation",
+     "start_ms": 1080,
+     "end_ms": 1160
+    }
+   ],
+   "overall_ipa_accuracy": 28.21,
+   "overall_gop_score": 49.62,
+   "overall_gop_quality": "fair"
+  },
+  "accuracy_score": 30.73,
+  "completeness_score": 20.51,
+  "fluency_score": 76.61,
+  "prosody_score": 56.99,
+  "overall_score": 35.24,
+  "level": "poor",
+  "feedback": "Pronunciation needs significant improvement. Try slowing down and practising each word individually. Score: 35.2/100."
+ }
+}

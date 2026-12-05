@@ -1,6 +1,6 @@
 """IPA phoneme similarity groups and similarity-weighted DP alignment.
 
-Torch-free so both v1 and the v2 runtime share one implementation.
+Torch-free; used by the v2 runtime and its scorer.
 """
 from __future__ import annotations
 

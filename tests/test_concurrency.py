@@ -27,7 +27,7 @@ class TestDetectCpus:
         assert _detect_available_cpus() == concurrency.MAX_CONCURRENT_INFERENCES_CAP
 
 
-class TestTorchThreadsPerSlot:
+class TestThreadsPerSlot:
     @pytest.mark.parametrize(
         ("cpus", "slots", "expected"),
         [(4, 2, 2), (4, 3, 1), (2, 1, 2), (2, 3, 1), (8, 3, 2)],
@@ -37,7 +37,7 @@ class TestTorchThreadsPerSlot:
 
         monkeypatch.setattr(concurrency, "_affinity_cpus", lambda: cpus)
         monkeypatch.setattr(concurrency, "_resolve_concurrency", lambda: slots)
-        assert concurrency.torch_threads_per_slot() == expected
+        assert concurrency.threads_per_slot() == expected
 
 
 @pytest.fixture(autouse=True)

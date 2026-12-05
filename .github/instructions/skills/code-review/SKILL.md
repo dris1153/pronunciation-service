@@ -34,7 +34,7 @@ Always honouring **YAGNI**, **KISS**, and **DRY** principles.Always honoring **Y
 
 ## Project-Specific Context## When to Use This Skill
 
-This skill applies to the **Pronunciation Validation Service** — a FastAPI + Wav2Vec2 pronunciation evaluation API.### Receiving Feedback
+This skill applies to the **Pronunciation Validation Service** — a FastAPI pronunciation evaluation API (ONNX phone CTC + learned scorer).### Receiving Feedback
 
 Trigger when:
 

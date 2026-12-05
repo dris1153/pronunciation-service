@@ -1,4 +1,4 @@
-<!-- doc-id: docs-structure | rev: ba3880de -->
+<!-- doc-id: docs-structure | rev: 701c88e3 -->
 # Project Structure
 
 > Pronunciation Validation Service — directory layout & file descriptions
@@ -9,37 +9,34 @@ pronunciation-service/
 ├── main.py                     # Entry point — uvicorn bootstrap, reads PORT from Settings
 ├── requirements.txt            # Pinned Python dependencies (service venv, CPU)
 ├── pyproject.toml              # Black/Ruff/pytest config
-├── Dockerfile                  # Production image — bakes v1 model, downloads v2 files from the HF repo
-├── nixpacks.toml               # Coolify/nixpacks build (same model steps)
+├── Dockerfile                  # Production image — downloads the v2 files from the HF repo (no PyTorch)
+├── nixpacks.toml               # Coolify/nixpacks build (same model step)
 ├── railway.toml                # Railway config — Dockerfile builder, health check, restart policy
-├── download_model.py           # Build-time model download (v1 from HF, v2 from V2_MODEL_REPO)
-├── index.html                  # Standalone bilingual (EN/VI) documentation page
+├── download_model.py           # Build-time download of the v2 files from V2_MODEL_REPO (required)
+├── index.html                  # Standalone documentation page (still describes 1.x)
 ├── LICENSE, NOTICE             # Apache-2.0 and third-party credits
 ├── README.md                   # Overview and quick start
 ├── .env.example                # Template for .env with all supported variables
-├── .dockerignore               # Excludes data/, model_cache/, .env, .venv-train/, ...
+├── .dockerignore               # Excludes data/, .env, .venv-train/, ...
 ├── .github/                    # AI coding assistant rules & project conventions
 ├── docs/                       # Documentation (see docs/README.md)
 ├── training/                   # Offline training/export of the v2 models (own CUDA venv)
 ├── scripts/                    # speechocean762 evaluation harness, sanity set, HF upload
-├── debugs/                     # Benchmark (v1 and v2) and diagnostics
+├── debugs/                     # Latency / memory benchmark
 ├── app/
 │   ├── __init__.py
 │   ├── application.py          # FastAPI app factory (create_app) + lifespan (model preload)
 │   │
 │   ├── api/                    # ── API Layer ──
 │   │   ├── __init__.py
-│   │   ├── dependencies.py     # DI: verify_api_key, get_pronunciation_svc, get_pronunciation_v2_svc (503 if model missing)
+│   │   ├── dependencies.py     # DI: verify_api_key, get_pronunciation_v2_svc (503 if model missing)
 │   │   ├── middleware.py       # CORS + rate limit + global exception handlers
-│   │   ├── upload.py           # Upload + reference-text validation shared by v1 and v2
+│   │   ├── upload.py           # Upload + reference-text validation
 │   │   └── routes/
-│   │       ├── __init__.py     # Re-exports all routers (health, ipa, model_info,
-│   │       │                   #   pronunciation, transcribe)
-│   │       ├── health.py       # GET /health — public, no auth
-│   │       ├── pronunciation.py# POST /api/v1/evaluate — protected by X-API-Key
-│   │       ├── pronunciation_v2.py # POST /api/v2/evaluate — v1 shape + word timing
+│   │       ├── __init__.py     # Re-exports all routers (health, ipa, model_info, pronunciation_v2)
+│   │       ├── health.py       # GET /health — public, no auth, 503 while the v2 model is not loaded
+│   │       ├── pronunciation_v2.py # POST /api/v2/evaluate — protected, with word timing
 │   │       ├── ipa.py          # GET /api/v1/text-analysis — text→IPA, protected
-│   │       ├── transcribe.py   # POST /api/v1/transcribe — audio→text, protected
 │   │       └── model_info.py   # GET /api/v1/model-info — public service metadata
 │   │
 │   ├── core/                   # ── Core / Config ──
@@ -47,8 +44,9 @@ pronunciation-service/
 │   │   ├── config.py           # pydantic-settings Settings class, .env via absolute path
 │   │   ├── concurrency.py      # Shared asyncio.Semaphore — limits concurrent ML inference
 │   │   │                       #   inference_semaphore() singleton via @lru_cache
-│   │   │                       #   max_concurrent_inferences from Settings (default 2)
-│   │   │                       #   Extra requests are queued, not rejected
+│   │   │                       #   max_concurrent_inferences from Settings (0 = auto)
+│   │   │                       #   Extra requests queue, then 503 with Retry-After
+│   │   │                       #   threads_per_slot() → ONNX Runtime intra-op threads
 │   │   ├── constants.py        # Shared constants: ALLOWED_AUDIO_TYPES, MAX_UPLOAD_BYTES,
 │   │   │                       #   MAX_UPLOAD_MB, SUPPORTED_AUDIO_FORMATS (single source of truth)
 │   │   └── logging.py          # loguru setup (sink, format, level from settings)
@@ -57,82 +55,29 @@ pronunciation-service/
 │   │   ├── __init__.py
 │   │   └── schemas.py          # All Pydantic v2 schemas: request, response, enums
 │   │                           #   PronunciationLevel (enum), ErrorType (enum),
-│   │                           #   PhonemeResult (unified phoneme IPA+GOP),
+│   │                           #   PhonemeResult (phoneme IPA + score),
 │   │                           #   WordResult (unified word with error_type),
 │   │                           #   WordGOP (with start_frame/end_frame timing),
 │   │                           #   GOPResult (with sample_rate/total_frames metadata),
-│   │                           #   ProsodyResult (pitch stats, monotone flag, prosody_score),
 │   │                           #   EvaluationResult, PronunciationResponse
 │   │                           #     (accuracy_score, completeness_score, fluency_score,
 │   │                           #      prosody_score, overall_score),
 │   │                           #   HealthResponse, WordIPADetail, IPAConvertResponse,
-│   │                           #   TranscribeResponse, ModelInfoResponse, ErrorResponse
+│   │                           #   *V2 subclasses (start_ms/end_ms), ModelInfoResponse, ErrorResponse
 │   │
 │   ├── services/               # ── Business Logic ──
 │   │   ├── __init__.py
-│   │   ├── asr_service.py      # Wav2Vec2 speech-to-text + CTC log-prob extraction
-│   │   │                       #   get_ctc_log_probs() → (T, V) for GOP
-│   │   │                       #   get_emission() → (1, T, V) for forced alignment
-│   │   │                       #   decode(emission) → transcript without a 2nd forward pass
-│   │   │                       #   Suppresses masked_spec_embed HF warning
-│   │   │                       #   Singleton via @lru_cache → get_asr_service()
 │   │   ├── ipa_service.py      # g2p_en text→IPA, _ARPABET_TO_IPA mapping (41 IPA symbols)
 │   │   │                       #   _ensure_nltk_data() auto-downloads tagger
 │   │   │                       #   Per-word g2p cached via @lru_cache(maxsize=2048)
 │   │   │                       #   Singleton via @lru_cache → get_ipa_service()
-│   │   ├── gop_service.py      # GOP scoring from CTC log-posteriors
-│   │   │                       #   _IPA_TO_WAV2VEC mapping (41 IPA→letter, synced with ipa_service)
-│   │   │                       #   score(..., emission=) reuses the orchestrator's emission (one ASR pass per /evaluate)
-│   │   │                       #   Silent audio guard (is_silent) short-circuits inference
-│   │   │                       #   Forced alignment via torchaudio.functional.forced_align
-│   │   │                       #   Falls back to remainder-aware uniform frame segmentation
-│   │   │                       #   OOV phonemes receive _FLOOR penalty (not max log-prob)
-│   │   │                       #   Per-word timing: start_frame/end_frame populated for fluency
-│   │   │                       #   GOPResult includes sample_rate + total_frames metadata
-│   │   │                       #   Normalises raw log-probs (−25…−3) → 0–100
-│   │   │                       #   Singleton via @lru_cache → get_gop_service()
-│   │   ├── prosody_service.py  # Prosody analysis & monotone detection
-│   │   │                       #   F0 extraction via librosa.pyin (fmin/fmax from config)
-│   │   │                       #   _hz_to_semitones — Hz→semitone conversion relative to array min
-│   │   │                       #   _compute_variance_score — pitch CV linear scale (threshold→0, cv_upper→100)
-│   │   │                       #   _compute_range_score — semitone range linear scale (0→0, 15st→100)
-│   │   │                       #   _compute_contour_score — direction change ratio (target 0.45→100)
-│   │   │                       #   _compute_speed_score — words/sec deviation (±0.5 tolerance, 30/wps penalty)
-│   │   │                       #   _compute_rhythm_score — nPVI: 30→0, 70→100
-│   │   │                       #   prosody_score = 0.55×intonation + 0.20×speed + 0.25×rhythm
-│   │   │                       #     intonation = 0.50×variance + 0.30×range + 0.20×contour
-│   │   │                       #   Monotone detection: CV < threshold (0.08) → cap score at 30
-│   │   │                       #   Voiced ratio guard: <10% voiced → score 0
-│   │   │                       #   Singleton via @lru_cache → get_prosody_service()
-│   │   ├── pronunciation_service.py
-│   │                           # Orchestrator — calls ASR → filler filter → IPA → GOP → Prosody
-│   │                           #   (_PHONEME_GROUPS, _align_phonemes, level/feedback, error types and break
-│   │                           #    detection now live in phoneme_align.py / scoring_rules.py and are re-exported)
-│   │                           #   filter_fillers() + text_to_words() applied consistently
-│   │                           #   _PHONEME_GROUPS (11 groups, 41 IPA, synced with above)
-│   │                           #   _align_words (plain Levenshtein) + _align_phonemes
-│   │                           #     (phonetic similarity costs, float64, ε=1e-6)
-│   │                           #   _detect_error_type() → None/Mispronunciation/Omission/
-│   │                           #     Insertion/UnexpectedBreak/MissingBreak
-│   │                           #   _compute_completeness() → accuracy-weighted ratio of
-│   │                           #     correctly pronounced ref words (accuracy ≥ 60%)
-│   │                           #   _compute_fluency() → speech rate + pause analysis
-│   │                           #   _detect_unexpected_breaks() → word indices with >0.8s gaps
-│   │                           #   _detect_missing_breaks() → word indices missing pause at
-│   │                           #     punctuation boundaries (<0.15s gap)
-│   │                           #   accuracy_score = 55 % IPA + 45 % GOP
-│   │                           #   completeness_score = correctly pronounced / ref words × 100
-│   │                           #   fluency_score = 0.4 × rate + 0.6 × pause (ideal 3.0 wps)
-│   │                           #   prosody_score from ProsodyService.analyse()
-│   │                           #   overall = sort 4 sub-scores → 0.4×s0+0.2×s1+0.2×s2+0.2×s3
-│   │                           #   Singleton via @lru_cache → get_pronunciation_service()
-│   │   ├── phoneme_align.py    # Phone similarity groups + similarity-weighted DP alignment
-│   │   │                       #   (torch-free; shared by v1 and v2; max_phonemes argument)
-│   │   ├── scoring_rules.py    # Level/feedback text, word error types, break detection
-│   │   │                       #   (torch-free; shared by v1 and v2)
+│   │   ├── phoneme_align.py    # _PHONEME_GROUPS (41 IPA, synced with ipa_service), _phoneme_similarity,
+│   │   │                       #   similarity-weighted DP alignment (float64, ε=1e-6, max_phonemes argument)
+│   │   ├── scoring_rules.py    # Level/feedback text, mispronunciation threshold (60),
+│   │   │                       #   unexpected (>0.8s) and missing (<0.15s at punctuation) breaks
 │   │   └── v2/                 # ── Phoneme-native pipeline (no torch import) ──
 │   │       ├── phone_model.py  # ONNX HuBERT phone CTC → log-posteriors; checks model files exist
-│   │       ├── ctc_align.py    # numpy CTC Viterbi forced alignment (parity-tested vs torchaudio)
+│   │       ├── ctc_align.py    # numpy CTC Viterbi forced alignment (parity vs recorded torchaudio paths)
 │   │       ├── gop_features.py # Per-phone GOP features (LPP, LPR, duration), heard phones
 │   │       ├── scorer.py       # numpy phone MLP + word/utterance ridge heads (scorer.json)
 │   │       ├── analyser.py     # audio + reference text → V2Analysis
@@ -142,21 +87,20 @@ pronunciation-service/
 │       ├── __init__.py
 │       ├── audio.py            # load_audio_from_bytes (librosa), normalize, validate duration
 │       │                       #   is_silent(waveform, threshold=0.01) — RMS energy check
-│       └── text.py             # normalise_text, text_to_words, filter_fillers
-│                               #   FILLER_WORDS frozenset (uh, um, hmm, …)
-│                               #   Note: normalise_text strips hyphens — avoid hyphenated fillers
+│       └── text.py             # normalise_text, text_to_words, validate_reference_text
 │
-├── tests/                      # ── Test Suite (pytest + pytest-asyncio, ~460 tests) ──
-│   ├── conftest.py             # Shared fixtures (mock services, async client, sample data)
-│   ├── test_api.py, test_api_v2.py                 # Endpoint integration tests (v1, v2)
-│   ├── test_pronunciation_service.py               # v1 alignment, error types, scores
+├── tests/                      # ── Test Suite (pytest + pytest-asyncio, ~290 tests) ──
+│   ├── conftest.py             # Shared fixtures (async client, sample audio)
+│   ├── test_api.py, test_api_v2.py                 # Endpoint integration tests
+│   ├── test_phoneme_align.py, test_scoring_rules.py # Shared alignment and scoring rules
 │   ├── test_pronunciation_v2_service.py            # v2 response assembly, gates, score curve
 │   ├── test_v2_ctc_align.py, test_v2_gop_features.py, test_v2_scorer.py,
-│   │   test_v2_model_files.py, test_v2_no_torch_import.py   # v2 components
-│   ├── test_scoring_sanity.py  # Score bands over tests/sanity_dataset (v1 and v2), noise gate
-│   └── ...                     # audio, auth, rate limit, concurrency, IPA/GOP/prosody, metrics
+│   │   test_v2_model_files.py, test_v2_no_torch_import.py   # v2 components, no torch in the app
+│   ├── test_v2_golden.py       # Pins the /api/v2/evaluate output (fixtures/v2_golden.json)
+│   ├── test_scoring_sanity.py  # Score bands over tests/sanity_dataset, noise gate
+│   └── ...                     # audio, auth, rate limit, concurrency, IPA, metrics, docs sync
 │
-└── model_cache/                # Cached HuggingFace model files (git-ignored)
+└── data/                       # Model files and datasets (git-ignored)
 ```
 
 ## Layer Responsibilities
@@ -166,11 +110,11 @@ pronunciation-service/
 | **Entry**       | `main.py`               | Bootstrap uvicorn, read `Settings.port`                     |
 | **App Factory** | `app/application.py`    | Build FastAPI app, register routers, lifespan model preload |
 | **API**         | `app/api/`              | Routes, middleware, dependency injection                    |
-| **Services**    | `app/services/`         | ML inference, scoring, orchestration                        |
+| **Services**    | `app/services/`         | Inference (ONNX), alignment, scoring                        |
 | **Models**      | `app/models/schemas.py` | Pydantic v2 request/response schemas                        |
 | **Core**        | `app/core/`             | Settings (pydantic-settings), constants, logging (loguru)   |
 | **Utils**       | `app/utils/`            | Pure functions — audio I/O, text processing                 |
-| **Tests**       | `tests/`                | pytest + pytest-asyncio, ~460 tests, `asyncio_mode = "auto"` |
+| **Tests**       | `tests/`                | pytest + pytest-asyncio, ~290 tests, `asyncio_mode = "auto"` |
 | **Training**    | `training/`             | Offline training/export of the v2 models, not imported by `app/` |
 | **Scripts**     | `scripts/`              | speechocean762 harness, sanity set, HF upload |
 
@@ -179,13 +123,9 @@ pronunciation-service/
 Every service exposes a `get_*_service()` factory decorated with `@lru_cache`:
 
 ```
-get_asr_service()            → ASRService (singleton)
 get_ipa_service()            → IPAService (singleton)
-get_gop_service()            → GOPService (singleton)
-get_prosody_service()        → ProsodyService (singleton)
-get_pronunciation_service()  → PronunciationService (singleton, v1)
 get_v2_analyser()            → V2Analyser (ONNX model + g2p, singleton)
-get_pronunciation_v2_service() → PronunciationV2Service (singleton, v2)
+get_pronunciation_v2_service() → PronunciationV2Service (singleton)
 ```
 
 Services accept optional dependencies in `__init__` for testability — when `None` is passed, they fall back to the singleton getter.
@@ -198,4 +138,4 @@ Services accept optional dependencies in `__init__` for testability — when `No
                                                Used by: services, routes, main.py
 ```
 
-Important env vars: `PORT`, `ASR_MODEL_NAME`, `API_KEY`, `DEVICE`, `LOG_LEVEL`, `DEBUG`, `PHONE_MODEL_DIR`, `PHONE_MODEL_INT8`. Full list: [configuration.md](configuration.md).
+Important env vars: `PORT`, `API_KEY`, `LOG_LEVEL`, `DEBUG`, `PHONE_MODEL_DIR`, `PHONE_MODEL_INT8`, `MAX_CONCURRENT_INFERENCES`. Full list: [configuration.md](configuration.md).

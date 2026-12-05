@@ -8,24 +8,22 @@ Python 3.11.
 
 ```bash
 python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install torch==2.5.1+cpu torchaudio==2.5.1+cpu --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 cp .env.example .env                                     # DEBUG=true skips API key checks locally
-python download_model.py                                 # v1 model (public); the v2 step is skipped without V2_MODEL_REPO
 python main.py                                           # http://localhost:8000/docs
 ```
 
-The v2 model files (`model.int8.onnx`, `vocab.json`, `scorer.json`) are not in this repo. They are published at [huggingface.co/dris1153/pronunciation-v2](https://huggingface.co/dris1153/pronunciation-v2) and are **not** needed for most work: tests that need them skip themselves. To run v2 locally or work on scoring or the model:
+The v2 model files (`model.int8.onnx`, `vocab.json`, `scorer.json`) are not in this repo. They are published at [huggingface.co/dris1153/pronunciation-v2](https://huggingface.co/dris1153/pronunciation-v2) and are **not** needed for most work: tests that need them skip themselves, and without them `/health` and `/api/v2/evaluate` answer `503`. To score locally or work on scoring or the model:
 
 ```bash
-PHONE_MODEL_DIR=data/models/hubert-phone-ctc V2_MODEL_REPO=dris1153/pronunciation-v2 python download_model.py --v2-only
+PHONE_MODEL_DIR=data/models/hubert-phone-ctc V2_MODEL_REPO=dris1153/pronunciation-v2 python download_model.py
 ```
 
 You can also reproduce the files yourself with [docs/training.md](docs/training.md).
 
 ## Before you open a PR
 
-- Run `pytest tests/ -q`. Two v1 sanity cases (`poor_001`, `poor_002`) fail on `main` today, see issue #9. Anything else failing is yours to fix.
+- Run `pytest tests/ -q`. Anything failing is yours to fix.
 - Keep the change small and on topic. Follow the structure in [docs/structure.md](docs/structure.md); keep files under about 200 lines.
 - Code, comments, identifiers and commit messages are English. Commit messages use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, ...).
 - Never commit secrets (`.env`, tokens) or data. Model files and datasets live in `data/`, which is git-ignored.

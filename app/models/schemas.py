@@ -79,18 +79,18 @@ class EvaluationResult(BaseModel):
     overall_gop_quality: PronunciationLevel = Field(..., description="Overall GOP quality level")
 
 
-# ── Internal-only models (used by GOPService; not exposed in /evaluate) ──────
+# ── Internal-only models (word timing for the scoring rules; not exposed) ────
 
 
 class PhonemeGOP(BaseModel):
-    """GOP score for an individual phoneme — used internally by GOPService."""
+    """GOP score for an individual phoneme (internal)."""
     phoneme: str
     gop_score: float = Field(..., description="Log-posterior GOP score (0–100)")
     quality: PronunciationLevel
 
 
 class WordGOP(BaseModel):
-    """GOP score for a single word — used internally by GOPService."""
+    """GOP score and frame span of a single word (internal)."""
     word: str
     phoneme_scores: list[PhonemeGOP] = Field(default_factory=list)
     word_gop_score: float
@@ -100,7 +100,7 @@ class WordGOP(BaseModel):
 
 
 class GOPResult(BaseModel):
-    """Full GOP scoring result — used internally by GOPService."""
+    """Per-word GOP scores with frame timing, consumed by the break-detection rules."""
     word_scores: list[WordGOP] = Field(default_factory=list)
     overall_gop_score: float
     overall_quality: PronunciationLevel
@@ -108,31 +108,7 @@ class GOPResult(BaseModel):
     total_frames: int = Field(0, description="Total CTC frames in the emission matrix")
 
 
-class ProsodyResult(BaseModel):
-    """Prosody analysis result — used internally by ProsodyService."""
-    pitch_mean_hz: float = Field(0.0, description="Mean f0 of voiced frames (Hz)")
-    pitch_std_hz: float = Field(0.0, description="Std-dev of f0 of voiced frames (Hz)")
-    pitch_range_semitones: float = Field(
-        0.0, description="Pitch range in semitones (max − min of voiced f0)"
-    )
-    voiced_ratio: float = Field(
-        0.0, ge=0.0, le=1.0,
-        description="Fraction of frames classified as voiced",
-    )
-    is_monotone: bool = Field(False, description="True if pitch CV < monotone threshold")
-    prosody_score: float = Field(
-        0.0, ge=0.0, le=100.0, description="Overall prosody quality score (0–100)"
-    )
-
-
 # ── API Schemas ──────────────────────────────────────────────────────────────
-
-
-class PronunciationRequest(BaseModel):
-    """Body when reference text is sent as form field (audio as file upload)."""
-    reference_text: str = Field(
-        ..., min_length=1, max_length=500, description="Reference text to compare"
-    )
 
 
 class PronunciationResponse(BaseModel):
@@ -142,7 +118,7 @@ class PronunciationResponse(BaseModel):
     results: EvaluationResult = Field(..., description="Combined IPA and GOP analysis")
     accuracy_score: float = Field(
         ..., ge=0.0, le=100.0,
-        description="Phoneme-level pronunciation accuracy (55% IPA + 45% GOP)",
+        description="Phoneme-level pronunciation accuracy (0–100)",
     )
     completeness_score: float = Field(
         ..., ge=0.0, le=100.0,
@@ -192,7 +168,10 @@ class EvaluationResultV2(EvaluationResult):
 
 
 class PronunciationResponseV2(PronunciationResponse):
-    """v1 response shape. ``transcribed_text`` is the heard IPA string, not words."""
+    """Same keys as the retired v1 response.
+
+    ``transcribed_text`` is the heard IPA string, not words.
+    """
     results: EvaluationResultV2 = Field(..., description="Combined IPA and GOP analysis")
 
 
@@ -219,15 +198,6 @@ class IPAConvertResponse(BaseModel):
     words: list[WordIPADetail] = Field(..., description="Per-word IPA breakdown")
 
 
-# ── Transcription ────────────────────────────────────────────────────────────
-
-
-class TranscribeResponse(BaseModel):
-    """Response for audio → text transcription."""
-    transcription: str = Field(..., description="Transcribed text from audio")
-    duration_sec: float = Field(..., description="Audio duration in seconds")
-
-
 # ── Model info ───────────────────────────────────────────────────────────────
 
 
@@ -235,8 +205,7 @@ class ModelInfoResponse(BaseModel):
     """Service metadata and capabilities."""
     app_name: str
     app_version: str
-    asr_model: str = Field(..., description="HuggingFace model identifier")
-    device: str = Field(..., description="Compute device (cpu / cuda)")
+    phone_model: str = Field(..., description="Phone model directory and ONNX file in use")
     sample_rate: int = Field(..., description="Expected audio sample rate (Hz)")
     max_duration_sec: int = Field(..., description="Maximum audio duration (seconds)")
     max_upload_mb: int = Field(..., description="Maximum upload file size (MB)")
