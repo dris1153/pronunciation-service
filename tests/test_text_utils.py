@@ -36,6 +36,11 @@ class TestNormaliseText:
     def test_keeps_contractions(self):
         assert normalise_text("I'm can't won't") == "i'm can't won't"
 
+    def test_typographic_apostrophes_become_straight(self):
+        # Phone keyboards and generated text use U+2019; "I’m" must not become "im".
+        assert normalise_text("I’m don‘t weʼll") == "i'm don't we'll"
+        assert normalise_text("‘go’ now") == "go now"
+
     def test_empty_string(self):
         assert normalise_text("") == ""
 

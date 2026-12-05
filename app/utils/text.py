@@ -25,10 +25,16 @@ FILLER_WORDS: frozenset[str] = frozenset({
 })
 
 
+# A typographic apostrophe inside a word would be stripped, turning "we'll" into "well".
+# Only inside a word: the same characters are also used as quotation marks.
+_INNER_APOSTROPHE = re.compile("(?<=[a-z])[‘’ʼ](?=[a-z])")
+
+
 def normalise_text(text: str) -> str:
     """Lower-case, strip punctuation, collapse whitespace."""
     text = text.lower().strip()
     text = unicodedata.normalize("NFKD", text)
+    text = _INNER_APOSTROPHE.sub("'", text)
     # keep only letters, digits, spaces, apostrophes
     text = re.sub(r"[^a-z0-9\s']", "", text)
     text = re.sub(r"\s+", " ", text).strip()
