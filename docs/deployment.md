@@ -1,4 +1,4 @@
-<!-- doc-id: docs-deployment | rev: 43fcc796 -->
+<!-- doc-id: docs-deployment | rev: 6f43f756 -->
 # Deployment
 
 One container serves the API. The v2 files (`model.int8.onnx`, `vocab.json`, `scorer.json`) come from a Hugging Face repo (`dris1153/pronunciation-v2`, public) and are baked into the image at build time (no persistent volumes needed).
@@ -57,7 +57,7 @@ Set `V2_MODEL_REPO` as a build variable. Only a private repo also needs `HF_TOKE
 | Topic | Guidance |
 | --- | --- |
 | Workers | **One** uvicorn worker. Every worker loads its own copy of the model |
-| RAM | Measured RSS (INT8, dev box): ~430-540 MB after load, 600-660 MB after requests (ONNX arena). Budget about 1 GB. Before 2.0.0 the process also held v1: 1030-1120 MB after load |
+| RAM | Measured RSS (INT8, dev box): ~430-540 MB after load, 600-660 MB after short requests (ONNX arena). RSS grows with clip length: on the production host (2 vCPU, 2026-12-06) the same pipeline reached ~1.17 GB after repeated 30 s clips, the longest accepted. Budget about 1.5 GB if clients may send clips near 30 s, about 1 GB for short read-aloud clips. Before 2.0.0 the process also held v1: 1030-1120 MB after load |
 | CPU | 4 vCPU: `MAX_CONCURRENT_INFERENCES=2`. 2 vCPU: leave auto. A CPU quota (Docker `--cpus`, Coolify/Railway limits) is not seen by the core count: set `MAX_CONCURRENT_INFERENCES` and prefer whole-CPU limits |
 | Health | `GET /health` is public and answers `503` while the v2 model is not loaded, so a failed deploy keeps the previous container. The cause is in the startup log |
 | Failure isolation | A missing or corrupt v2 model never prevents startup: `/health` and `/api/v2/evaluate` answer `503`, `text-analysis` and `model-info` keep working |

@@ -1290,7 +1290,7 @@ async def evaluate(audio: bytes, reference_text: str, user_id: str) -&gt; dict:
         <thead><tr><th>Resource</th><th>Minimum</th><th>Recommended</th></tr></thead>
         <tbody>
           <tr><td>CPU</td><td>2 vCPU (leave slots on auto)</td><td>4 vCPU (<code>MAX_CONCURRENT_INFERENCES=2</code>)</td></tr>
-          <tr><td>RAM</td><td>~430-540 MB after load, 600-660 MB after requests (dev box)</td><td>Budget about 1 GB</td></tr>
+          <tr><td>RAM</td><td>~430-540 MB after load, 600-660 MB after short clips (dev box); ~1.17 GB after 30 s clips (production host)</td><td>~1 GB for short clips, ~1.5 GB if clips may reach 30 s</td></tr>
           <tr><td>System packages</td><td><code>ffmpeg</code>, <code>libsndfile1</code>, <code>util-linux</code> (prlimit)</td><td>—</td></tr>
         </tbody>
       </table>
