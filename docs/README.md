@@ -1,4 +1,4 @@
-<!-- doc-id: docs-readme | rev: c5036ac3 -->
+<!-- doc-id: docs-readme | rev: a2acf6a8 -->
 # Documentation
 
 | Page | What it covers |
@@ -14,6 +14,6 @@
 | [internal-integration.md](internal-integration.md) | Calling the service from a backend: per-user rate limits, wrappers |
 | [structure.md](structure.md) | Directory layout and per-file notes |
 
-Also: the single-page docs in [`index.html`](../index.html) (still describe the 1.x service) and a project journal in [`journals/`](journals/).
+Also: the single-page docs in [`index.html`](../index.html) (a summary in five languages) and a project journal in [`journals/`](journals/).
 
 Translations (Tiếng Việt, 中文, 日本語, Español) live in [`../languages/`](../languages/README.md); [STATUS.md](../languages/STATUS.md) shows which ones are up to date with these English pages.

@@ -1,4 +1,4 @@
-<!-- doc-id: readme | rev: dd12e0fc -->
+<!-- doc-id: readme | rev: 7c2318e5 -->
 <div align="center">
 
 # 🗣️ Pronunciation Validation Service
@@ -193,7 +193,7 @@ docs/           Documentation
 | [Configuration](docs/configuration.md) · [Deployment](docs/deployment.md) | Environment variables, Docker, Railway, Coolify |
 | [Internal integration](docs/internal-integration.md) | Backend-to-service usage, moving a client to v2 |
 
-Index of all pages: [docs/README.md](docs/README.md). The single-page [`index.html`](index.html) still describes the 1.x service.
+Index of all pages: [docs/README.md](docs/README.md). The single-page [`index.html`](index.html) summarises these docs in five languages.
 
 ## 🧪 Testing
 

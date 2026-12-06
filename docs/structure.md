@@ -1,4 +1,4 @@
-<!-- doc-id: docs-structure | rev: 701c88e3 -->
+<!-- doc-id: docs-structure | rev: 93d189c6 -->
 # Project Structure
 
 > Pronunciation Validation Service — directory layout & file descriptions
@@ -13,7 +13,7 @@ pronunciation-service/
 ├── nixpacks.toml               # Coolify/nixpacks build (same model step)
 ├── railway.toml                # Railway config — Dockerfile builder, health check, restart policy
 ├── download_model.py           # Build-time download of the v2 files from V2_MODEL_REPO (required)
-├── index.html                  # Standalone documentation page (still describes 1.x)
+├── index.html                  # Standalone single-page docs (EN/VI/ZH/JA/ES), summary of README + docs/
 ├── LICENSE, NOTICE             # Apache-2.0 and third-party credits
 ├── README.md                   # Overview and quick start
 ├── .env.example                # Template for .env with all supported variables
