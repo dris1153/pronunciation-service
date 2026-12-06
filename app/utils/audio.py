@@ -1,9 +1,7 @@
 """Audio I/O and pre-processing utilities."""
 from __future__ import annotations
 
-import asyncio
 import io
-import os
 import shutil
 import subprocess
 import tempfile
@@ -16,7 +14,6 @@ import soundfile as sf
 from loguru import logger
 
 from app.core.config import get_settings
-from app.core.constants import FFPROBE_TIMEOUT_SEC
 
 # ── Format detection helpers ─────────────────────────────────────────────────
 
@@ -44,12 +41,6 @@ _MAGIC_TO_SUFFIX: list[tuple[bytes, str]] = [
 # Formats that soundfile (libsndfile) can decode natively without ffmpeg.
 _SOUNDFILE_NATIVE_SUFFIXES = frozenset({".wav", ".flac"})
 
-# MIME types where soundfile.info() can read duration cheaply in-memory,
-# bypassing the ffprobe subprocess.
-_INMEMORY_DURATION_MIMES = frozenset({
-    "audio/wav", "audio/x-wav", "audio/wave", "audio/flac",
-})
-
 
 def _duration_from_soundfile_bytes(audio_bytes: bytes) -> float:
     """Read duration from a WAV/FLAC byte string via soundfile.info()."""
@@ -57,42 +48,24 @@ def _duration_from_soundfile_bytes(audio_bytes: bytes) -> float:
         return float(len(f) / f.samplerate)
 
 
-async def precheck_audio_duration(audio_bytes: bytes, mime: str, max_duration_sec: float) -> float:
-    """Verify duration <= ``max_duration_sec`` BEFORE full PCM decode (Phase 02).
+def precheck_audio_duration(audio_bytes: bytes, max_duration_sec: float) -> float | None:
+    """Reject WAV/FLAC longer than ``max_duration_sec`` from the header, before the full decode.
 
-    For WAV/FLAC the duration is read from headers via soundfile (in-memory,
-    no subprocess). For MP3/OGG/WebM, falls back to the hardened async
-    ffprobe wrapper. If ffprobe is not installed at all, the check is
-    skipped with a warning (size limit + downstream decode still bound risk).
-    Raises :class:`ValueError` on violation.
-
-    Returns the measured duration on success, or ``-1.0`` when the check was
-    skipped (ffprobe missing) so callers can branch if needed.
+    Chosen by magic bytes, not the declared MIME, because the decoder picks its
+    path the same way. A low-rate WAV upsampled to 16 kHz grows up to ~16x, so
+    the header check must come first (Finding 11). Other formats return ``None``:
+    their ffmpeg decode stops at ``max + 1`` s, see :func:`load_audio_from_bytes`.
+    Raises :class:`ValueError` on violation or an unreadable header.
     """
+    if _can_use_bytesio(audio_bytes) is None:
+        return None
     try:
-        if mime in _INMEMORY_DURATION_MIMES:
-            duration = _duration_from_soundfile_bytes(audio_bytes)
-        else:
-            # Validate mime is one we know how to demux BEFORE checking
-            # ffprobe availability — keeps the unsupported-MIME error
-            # consistent regardless of whether ffprobe happens to be installed.
-            if mime not in _DEMUXER_BY_MIME:
-                raise ValueError(f"Unsupported MIME for ffprobe: {mime!r}")
-            if _resolve_ffprobe_path() is None:
-                logger.warning(
-                    "ffprobe not found — skipping pre-decode duration check for {}. "
-                    "Install ffmpeg to enable OOM protection on MP3/OGG/WebM uploads.",
-                    mime,
-                )
-                return -1.0
-            duration = await get_audio_duration_via_ffprobe_async(audio_bytes, mime)
-    except ValueError:
-        raise
+        duration = _duration_from_soundfile_bytes(audio_bytes)
     except Exception as exc:  # noqa: BLE001
         # Log full traceback server-side; surface concise message + exception
         # type to caller (some exceptions like NotImplementedError have empty
         # str() representation, leaving callers with nothing to debug).
-        logger.exception("Audio duration pre-check failed for mime={}", mime)
+        logger.exception("Audio duration pre-check failed")
         msg = str(exc) or repr(exc)
         raise ValueError(
             f"Could not determine audio duration ({type(exc).__name__}): {msg}"
@@ -168,8 +141,16 @@ def _ffmpeg_convert_to_wav(
     input_path: str,
     output_path: str,
     target_sr: int,
+    demuxer: str,
+    max_duration_sec: float,
 ) -> None:
-    """Convert *input_path* to 16-bit mono WAV at *target_sr* using ffmpeg.
+    """Convert *input_path* to 16-bit mono WAV at *target_sr* using a sandboxed ffmpeg.
+
+    Hardened per red-team Finding 11: ``prlimit`` caps memory (512 MiB) and
+    CPU (10 s) on Linux, ``-protocol_whitelist file`` blocks remote fetches
+    (e.g. an HLS playlist disguised as audio), ``-f <demuxer>`` stops format
+    guessing, and ``-t`` stops decoding after *max_duration_sec*, so PCM size
+    is bounded whatever the file claims.
 
     Raises ``RuntimeError`` if ffmpeg is unavailable or the conversion fails.
     """
@@ -181,14 +162,19 @@ def _ffmpeg_convert_to_wav(
             "'apt-get install ffmpeg', or 'brew install ffmpeg'."
         )
 
-    cmd = [
+    cmd = ["prlimit", "--as=536870912", "--cpu=10", "--"] if _has_prlimit() else []
+    cmd += [
         ffmpeg,
         "-y",                # overwrite output
+        "-v", "error",
+        "-protocol_whitelist", "file",
+        "-f", demuxer,
         "-i", input_path,    # input file
         "-vn",               # no video
         "-ac", "1",          # mono
         "-ar", str(target_sr),  # target sample rate
         "-sample_fmt", "s16",   # 16-bit PCM
+        "-t", str(max_duration_sec),
         "-f", "wav",         # output format
         output_path,
     ]
@@ -208,7 +194,7 @@ def _ffmpeg_convert_to_wav(
         )
 
 
-# ── ffprobe pre-decode duration check (Phase 02 / Finding 11) ───────────────
+# ── ffmpeg sandbox (Phase 02 / Finding 11) ─────────────────────────────────
 
 # Magic-bytes → ffmpeg demuxer (lock down format guessing so a malicious
 # upload cannot make ffmpeg invoke an unexpected decoder).
@@ -227,115 +213,6 @@ _DEMUXER_BY_MIME: dict[str, str] = {
 @lru_cache(maxsize=1)
 def _has_prlimit() -> bool:
     return shutil.which("prlimit") is not None
-
-
-@lru_cache(maxsize=1)
-def _resolve_ffprobe_path() -> str | None:
-    """Find ``ffprobe`` — $PATH first, then sibling of imageio_ffmpeg's ffmpeg."""
-    sys_ffprobe = shutil.which("ffprobe")
-    if sys_ffprobe:
-        return sys_ffprobe
-    # imageio_ffmpeg bundles ffmpeg only; ffprobe is usually installed
-    # alongside it. Look for ffprobe[.exe] in the same directory.
-    ffmpeg = _resolve_ffmpeg_path()
-    if ffmpeg:
-        sibling = Path(ffmpeg).parent / ("ffprobe.exe" if os.name == "nt" else "ffprobe")
-        if sibling.exists():
-            return str(sibling)
-    return None
-
-
-def _run_ffprobe_sync(cmd: list[str], timeout: float) -> bytes:
-    """Run ffprobe synchronously and return stdout bytes.
-
-    Wrapped sync subprocess (instead of ``asyncio.create_subprocess_exec``)
-    so the call works on any event loop — including Windows
-    ``WindowsSelectorEventLoopPolicy`` which uvicorn forces in reload mode
-    and which does NOT support asyncio subprocesses (raises
-    ``NotImplementedError`` with empty message).
-
-    Caller wraps this in :func:`asyncio.to_thread` to keep the event loop
-    responsive.
-
-    Raises:
-        ValueError: on timeout / non-zero exit / unparseable output.
-        RuntimeError: if the binary cannot be launched at all.
-    """
-    try:
-        result = subprocess.run(
-            cmd,
-            capture_output=True,
-            timeout=timeout,
-            check=False,
-        )
-    except FileNotFoundError as exc:
-        raise RuntimeError(f"ffprobe binary missing: {exc}") from exc
-    except subprocess.TimeoutExpired as exc:
-        raise ValueError(
-            "ffprobe timed out — audio may be malformed or oversized."
-        ) from exc
-
-    if result.returncode != 0:
-        raise ValueError("ffprobe could not read duration from input.")
-    return result.stdout
-
-
-async def get_audio_duration_via_ffprobe_async(
-    audio_bytes: bytes, mime: str
-) -> float:
-    """Return audio duration (seconds) by running a sandboxed ``ffprobe``.
-
-    Hardened per red-team Finding 11:
-    - ``prlimit`` caps RSS (512 MiB) and CPU (10 s) on Linux
-    - ``-protocol_whitelist file,pipe`` blocks SSRF / remote demuxers
-    - ``-f <demuxer>`` from magic-bytes locks the format guess
-    - sync subprocess via :func:`asyncio.to_thread` — works on any event
-      loop policy (Linux Proactor, Windows Proactor, Windows Selector under
-      uvicorn reload-mode worker)
-    - 2 s timeout (:data:`FFPROBE_TIMEOUT_SEC`) — malformed audio raises
-      :class:`ValueError`
-    """
-    demuxer = _DEMUXER_BY_MIME.get(mime)
-    if demuxer is None:
-        raise ValueError(f"Unsupported MIME for ffprobe: {mime!r}")
-
-    ffprobe = _resolve_ffprobe_path()
-    if ffprobe is None:
-        raise RuntimeError(
-            "ffprobe not found on PATH. Install ffmpeg (apt-get install ffmpeg)."
-        )
-
-    fd, temp_path = tempfile.mkstemp(suffix=".bin")
-    try:
-        os.write(fd, audio_bytes)
-        os.close(fd)
-
-        cmd: list[str] = []
-        if _has_prlimit():
-            cmd += ["prlimit", "--as=536870912", "--cpu=10", "--"]
-        cmd += [
-            ffprobe,
-            "-v", "error",
-            "-protocol_whitelist", "file,pipe",
-            "-f", demuxer,
-            "-show_entries", "format=duration",
-            "-of", "default=noprint_wrappers=1:nokey=1",
-            temp_path,
-        ]
-
-        stdout = await asyncio.to_thread(
-            _run_ffprobe_sync, cmd, FFPROBE_TIMEOUT_SEC
-        )
-
-        try:
-            return float(stdout.decode("ascii", errors="ignore").strip())
-        except (UnicodeDecodeError, ValueError) as exc:
-            raise ValueError("ffprobe returned non-numeric duration.") from exc
-    finally:
-        try:
-            Path(temp_path).unlink(missing_ok=True)
-        except OSError:
-            pass
 
 
 def load_audio_from_bytes(
@@ -367,6 +244,9 @@ def load_audio_from_bytes(
         return waveform, sr
 
     # Slow path — ffmpeg conversion for MP3, OGG, WebM, etc.
+    demuxer = _DEMUXER_BY_MIME.get(detect_audio_mime_type(audio_bytes) or "")
+    if demuxer is None:
+        raise ValueError("Unsupported or unrecognised audio format.")
     suffix = _detect_suffix(audio_bytes)
     src_path: str | None = None
     wav_path: str | None = None
@@ -387,7 +267,10 @@ def load_audio_from_bytes(
 
         # Convert to WAV via ffmpeg
         wav_path = src_path + ".wav"
-        _ffmpeg_convert_to_wav(src_path, wav_path, target_sr)
+        # One second past the limit, so validate_audio_duration still sees "too long".
+        _ffmpeg_convert_to_wav(
+            src_path, wav_path, target_sr, demuxer, settings.audio_max_duration_sec + 1
+        )
 
         # Load the converted WAV with soundfile (fast, no ffmpeg needed)
         data, sr = sf.read(wav_path, dtype="float32")
@@ -412,6 +295,21 @@ def warm_up_audio_decoder() -> None:
     # 8 kHz forces the resampler to load too.
     sf.write(buf, np.zeros(800, dtype=np.float32), 8000, format="WAV")
     load_audio_from_bytes(buf.getvalue())
+
+
+def check_compressed_decode() -> str | None:
+    """Decode a tiny OGG through the sandboxed ffmpeg; return the error, or None if it works.
+
+    Startup self-test: a memory cap too tight for the host's ffmpeg build would
+    otherwise fail every MP3/OGG/WebM upload silently.
+    """
+    buf = io.BytesIO()
+    sf.write(buf, np.zeros(1600, dtype=np.float32), 16000, format="OGG", subtype="VORBIS")
+    try:
+        load_audio_from_bytes(buf.getvalue())
+    except (RuntimeError, ValueError) as exc:
+        return str(exc)
+    return None
 
 
 def load_audio_from_path(

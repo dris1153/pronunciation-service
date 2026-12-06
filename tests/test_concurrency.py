@@ -24,7 +24,40 @@ class TestDetectCpus:
             concurrency.os, "sched_getaffinity",
             lambda _: set(range(64)), raising=False,
         )
+        monkeypatch.setattr(concurrency, "_cgroup_cpu_limit", lambda: None)
         assert _detect_available_cpus() == concurrency.MAX_CONCURRENT_INFERENCES_CAP
+
+
+class TestCgroupQuota:
+    @pytest.mark.parametrize(
+        ("cpu_max", "expected"),
+        [("max 100000\n", None), ("150000 100000\n", 2), ("50000 100000\n", 1),
+         ("200000 100000\n", 2), ("garbage\n", None)],
+    )
+    def test_parses_cpu_max(self, monkeypatch, tmp_path, cpu_max, expected):
+        from app.core import concurrency
+
+        f = tmp_path / "cpu.max"
+        f.write_text(cpu_max)
+        monkeypatch.setattr(concurrency, "_CPU_MAX", f)
+        assert concurrency._cgroup_cpu_limit() == expected
+
+    def test_missing_file_means_no_limit(self, monkeypatch, tmp_path):
+        from app.core import concurrency
+
+        monkeypatch.setattr(concurrency, "_CPU_MAX", tmp_path / "absent")
+        assert concurrency._cgroup_cpu_limit() is None
+
+    def test_quota_caps_affinity(self, monkeypatch):
+        from app.core import concurrency
+
+        monkeypatch.setattr(
+            concurrency.os, "sched_getaffinity", lambda _: {0, 1, 2, 3}, raising=False
+        )
+        monkeypatch.setattr(concurrency, "_cgroup_cpu_limit", lambda: 1)
+        assert concurrency._affinity_cpus() == 1
+        monkeypatch.setattr(concurrency, "_cgroup_cpu_limit", lambda: None)
+        assert concurrency._affinity_cpus() == 4
 
 
 class TestThreadsPerSlot:

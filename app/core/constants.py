@@ -29,6 +29,3 @@ MAX_WORD_LENGTH: int = 30
 
 # ── Concurrency cap (Phase 02 / Finding 2) ──────────────────────────────────
 MAX_CONCURRENT_INFERENCES_CAP: int = 4
-
-# ── ffprobe pre-decode timeout (Phase 02 / Finding 11) ──────────────────────
-FFPROBE_TIMEOUT_SEC: int = 2

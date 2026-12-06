@@ -6,6 +6,7 @@ import time
 from functools import lru_cache
 from pathlib import Path
 
+import numpy as np
 from loguru import logger
 
 from app.core.config import get_settings
@@ -63,6 +64,16 @@ class PronunciationV2Service:
         self._scorer = scorer or Scorer.load(Path(get_settings().phone_model_dir) / "scorer.json")
         self._ipa = ipa or get_ipa_service()
         logger.info("PronunciationV2Service ready")
+
+    def warm_up(self) -> None:
+        """Score 1 s of noise once at startup.
+
+        The first ONNX run and g2p's lazy loads cost 4 s on the production host
+        (first request after a deploy, 2026-12-06); here they cost startup time instead.
+        """
+        noise = np.random.default_rng(0).normal(0.0, 0.1, 16000).astype(np.float32)
+        analysis = self._analyser.analyse(noise, "hello world")
+        self._build_response("hello world", analysis, self._scorer.score(analysis))
 
     async def evaluate(self, audio_bytes: bytes, reference_text: str) -> PronunciationResponseV2:
         from app.core.concurrency import inference_semaphore

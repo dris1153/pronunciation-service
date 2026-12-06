@@ -72,7 +72,7 @@ class Settings(BaseSettings):
         return [c.strip() for c in self.trusted_proxy_cidrs_str.split(",") if c.strip()]
 
     # ── Concurrency ──────────────────────────────────────────
-    # 0 = auto-detect via cgroup-aware sched_getaffinity (Phase 02 / Finding 2).
+    # 0 = auto-detect from CPU affinity and the cgroup CPU quota (Phase 02 / Finding 2).
     # Positive value = explicit override.
     max_concurrent_inferences: int = 0
 

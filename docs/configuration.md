@@ -1,4 +1,4 @@
-<!-- doc-id: docs-configuration | rev: f458abea -->
+<!-- doc-id: docs-configuration | rev: 7f63d058 -->
 # Configuration
 
 All settings are environment variables (or entries in `.env`, resolved from the project root). Names are case-insensitive. The template is [`.env.example`](../.env.example); the source of truth is [`app/core/config.py`](../app/core/config.py).
@@ -54,7 +54,7 @@ The upload size limit (10 MB) and the accepted MIME types are constants in `app/
 | `MAX_CONCURRENT_INFERENCES` | `0` | Inference slots. `0` = auto (cores - 1, capped at 4). Threads per slot = cores / slots. Measured: 4 vCPU -> `2`; 2 vCPU -> auto (1 slot) |
 | `INFERENCE_QUEUE_TIMEOUT_SEC` | `60` | Time a request may wait for a slot before `503` with `Retry-After` |
 
-Cores are read from CPU affinity. A CPU quota (Docker `--cpus`, a Coolify or Railway CPU limit) does not change affinity, so slots and threads are computed from the host's cores; set `MAX_CONCURRENT_INFERENCES` explicitly there and prefer whole-CPU limits. `OMP_NUM_THREADS` does not size the model's threads.
+Cores are read from CPU affinity, capped by a cgroup v2 CPU quota (Docker `--cpus`, a Coolify or Railway CPU limit) rounded up: a 1.5-CPU limit counts as 2 cores, so prefer whole-CPU limits. `OMP_NUM_THREADS` does not size the model's threads.
 
 ## Build-time only (not read from `.env`)
 

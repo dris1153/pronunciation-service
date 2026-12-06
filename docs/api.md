@@ -1,4 +1,4 @@
-<!-- doc-id: docs-api | rev: 47da8b29 -->
+<!-- doc-id: docs-api | rev: 10ebc3ec -->
 # API Reference
 
 Interactive docs: `GET /docs` (Swagger UI) and `GET /redoc`. This page is the written reference.
@@ -55,6 +55,8 @@ Evaluate pronunciation quality. **Requires `X-API-Key` header.** Scores come fro
 | `reference_text` | string | Text the speaker should have said      |
 
 > **Upload limit:** Maximum audio file size is **10 MB**. Larger files return HTTP 400.
+
+> **Fastest input:** 16 kHz mono WAV, trimmed to the speech. WAV and FLAC are read in memory; MP3, OGG and WebM go through an ffmpeg subprocess first. Model time grows with clip length: on the 2 vCPU production host about 0.1 s for a 1 s clip, 0.3-0.4 s for 5 s and 2.3-2.4 s for 30 s (p50, 2026-12-06, see [evaluation.md](evaluation.md#latency-and-memory)).
 
 The response keeps the shape of the retired v1 endpoint (removed in 2.0.0) and adds word timing. What each field means:
 

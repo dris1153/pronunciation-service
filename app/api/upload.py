@@ -57,14 +57,10 @@ async def evaluate_upload(
                        + f". Supported: {', '.join(sorted(ALLOWED_AUDIO_TYPES))}",
             )
 
-        # Pre-decode duration check (Phase 02 / Finding 11) — rejects
-        # oversized MP3/OGG before the 25MB→500MB PCM blow-up.
+        # WAV/FLAC header duration check before the full decode (Finding 11);
+        # compressed formats are capped inside the ffmpeg decode instead.
         precheck_start = time.perf_counter()
-        await precheck_audio_duration(
-            audio_bytes,
-            content_type,
-            float(get_settings().audio_max_duration_sec),
-        )
+        precheck_audio_duration(audio_bytes, float(get_settings().audio_max_duration_sec))
         logger.bind(
             precheck_ms=round((time.perf_counter() - precheck_start) * 1000, 1),
             mime=content_type,

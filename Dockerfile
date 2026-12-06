@@ -3,7 +3,7 @@ FROM python:3.11-slim
 # ----------------------------
 # System dependencies
 # ----------------------------
-# util-linux provides `prlimit` (used by Phase 02 ffprobe sandbox).
+# util-linux provides `prlimit` (sandbox for the ffmpeg decode, Finding 11).
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ffmpeg \
     libsndfile1 \

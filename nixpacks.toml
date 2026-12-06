@@ -1,5 +1,5 @@
 # Phase 01 / Finding 14: provide non-root runtime + writable /app/tmp.
-# Phase 02 / Finding 11: util-linux supplies prlimit for hardened ffprobe.
+# Finding 11: util-linux supplies prlimit for the sandboxed ffmpeg decode.
 
 [phases.setup]
 aptPkgs = ["ffmpeg", "libsndfile1", "util-linux"]

@@ -1,4 +1,4 @@
-<!-- doc-id: docs-evaluation | rev: cb2a6884 -->
+<!-- doc-id: docs-evaluation | rev: 7edc3f0c -->
 # Evaluation, benchmarks and tests
 
 ## Quality against expert scores
@@ -62,6 +62,18 @@ Measured on a Windows dev box (28 logical cores), gTTS sanity clips 1.2-4.2 s, p
 | 2.0.0 server (v2 INT8 only, `python main.py`) | 540 MB | 600 MB after 20 requests |
 
 In v2 the model is essentially the whole cost (INT8, 4 vCPU, 3.4 s clip: ONNX ~120 ms, alignment ~3 ms, scorer ~1 ms). INT8 is the default and the only reasonable choice on small hosts; FP32 is heavier than v1 at load. These are dev-box numbers: re-run the benchmark on the real host before sizing it, because INT8 speed-up depends on CPU instruction support. Every `/evaluate` also logs one `evaluate_timing` record with per-stage milliseconds.
+
+Production host (Coolify, 2 shared vCPU AMD EPYC 9354P, other containers running, 2026-12-06), v2 INT8, server-side ms. The ~1 s row is 13 real client requests from the `evaluate_timing` log; the other rows are the in-process pipeline (WAV in, full decode to score), two runs of 10-20 repeats:
+
+| Clip | p50 | p90 |
+| --- | --- | --- |
+| ~1 s | 79 | 150 |
+| 3-4 s | 214-239 | 256-300 |
+| 5 s | 321-380 | 385-844 |
+| 15 s | 1037-1095 | 1139-1174 |
+| 30 s | 2284-2422 | 2427-3092 |
+
+Time grows about 80 ms per second of audio. The first request after a deploy took 4.4 s (g2p 1.0 s, ONNX 3.1 s, both first-call costs), so the server now scores one second of noise at startup and logs `v2 warm-up inference: N ms`.
 
 ## Tests
 

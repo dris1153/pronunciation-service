@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import sys
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import AsyncIterator
@@ -103,24 +104,26 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     try:
         from app.services.v2.pronunciation_v2_service import get_pronunciation_v2_service
 
-        get_pronunciation_v2_service()
+        warm_start = time.perf_counter()
+        get_pronunciation_v2_service().warm_up()
+        logger.info("v2 warm-up inference: {:.0f} ms", (time.perf_counter() - warm_start) * 1000)
     except Exception as exc:  # noqa: BLE001 - keep serving so /health can report the 503
-        logger.error("v2 model unavailable, /health and /api/v2 will return 503: {!r}", exc)
+        logger.error(
+            "v2 model load or warm-up failed (/health answers 503 if the load failed): {!r}", exc
+        )
     from app.utils.audio import warm_up_audio_decoder
 
     warm_up_audio_decoder()
     logger.info("Models loaded ✓")
 
-    # Warn early if ffmpeg is missing — required for MP3/OGG/WebM decoding
-    from app.utils.audio import _check_ffmpeg_available, _resolve_ffmpeg_path
+    # Warn early if MP3/OGG/WebM cannot be decoded (ffmpeg missing, or killed by its sandbox)
+    from app.utils.audio import _resolve_ffmpeg_path, check_compressed_decode
 
-    if not _check_ffmpeg_available():
-        logger.warning(
-            "ffmpeg not found. MP3, OGG, and WebM audio uploads will fail. "
-            "Install: pip install imageio-ffmpeg  (or)  apt-get install ffmpeg"
-        )
+    problem = check_compressed_decode()
+    if problem:
+        logger.warning("MP3, OGG and WebM uploads will fail: {}", problem)
     else:
-        logger.info("ffmpeg found: {}", _resolve_ffmpeg_path())
+        logger.info("ffmpeg sandboxed decode OK: {}", _resolve_ffmpeg_path())
 
     yield  # ← application is running
 

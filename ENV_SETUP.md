@@ -48,7 +48,7 @@ The upload side uses a separate **write** token on your own machine: `HF_TOKEN=<
 | `REQUEST_TIMEOUT_SEC` | Runtime | `90` | Slower requests return 504 |
 | `MAX_CONCURRENT_INFERENCES` | Runtime | `0` (auto) | Auto picks 1 on 2 vCPU. Set 2 on 4 vCPU |
 | `INFERENCE_QUEUE_TIMEOUT_SEC` | Runtime | `60` | Waiting longer returns 503. Set Coolify graceful shutdown above this plus one inference |
-| `OMP_NUM_THREADS` | Runtime | unset | Not read by the ONNX model, which uses cores ÷ slots threads; cores come from CPU affinity, which a Coolify CPU limit does not change. Prefer whole-CPU limits |
+| `OMP_NUM_THREADS` | Runtime | unset | Not read by the ONNX model, which uses cores ÷ slots threads; cores come from CPU affinity, capped by a Coolify CPU limit rounded up. Prefer whole-CPU limits |
 
 ## 5. Security and rate limiting
 

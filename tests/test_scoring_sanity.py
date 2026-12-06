@@ -50,6 +50,13 @@ def test_recording_within_band_v2(recording_dir: Path):
 
 
 @pytest.mark.skipif(not _v2_model_available(), reason="v2 model files not available.")
+def test_warm_up_runs_every_stage_on_noise():
+    from app.services.v2.pronunciation_v2_service import get_pronunciation_v2_service
+
+    get_pronunciation_v2_service().warm_up()
+
+
+@pytest.mark.skipif(not _v2_model_available(), reason="v2 model files not available.")
 @pytest.mark.parametrize("seconds", [0.5, 3.0])
 def test_noise_gets_zero_score_v2(seconds: float):
     import io

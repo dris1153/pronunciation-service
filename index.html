@@ -836,7 +836,7 @@ python main.py                # http://localhost:8000/docs</code></pre>
 
           <rect class="box"   x="220" y="20" width="180" height="56"/>
           <text class="label" x="310" y="42" text-anchor="middle">Validation</text>
-          <text class="sub"   x="310" y="60" text-anchor="middle">size · mime · text · ffprobe</text>
+          <text class="sub"   x="310" y="60" text-anchor="middle">size · mime · text · duration</text>
           <line class="arrow" x1="400" y1="48" x2="440" y2="48" marker-end="url(#arrow)"/>
 
           <rect class="box"   x="440" y="20" width="180" height="56"/>
@@ -890,7 +890,7 @@ python main.py                # http://localhost:8000/docs</code></pre>
       <h3 data-i18n="s3_invariants_h">Key invariants</h3>
       <ul>
         <li data-i18n-html="s3_inv1"><strong>Single worker only</strong>: startup fails if several workers are configured, because each worker loads its own copy of the model.</li>
-        <li data-i18n-html="s3_inv2"><strong>Pre-decode duration check</strong>: ffprobe (or <code>soundfile</code> for WAV/FLAC) rejects audio over 30 s before the full decode.</li>
+        <li data-i18n-html="s3_inv2"><strong>Bounded decode</strong>: WAV/FLAC length is read from the header before decoding; MP3/OGG/WebM go through a sandboxed ffmpeg (memory and CPU caps, local files only, fixed demuxer) that stops after 31 s. Audio over 30 s is rejected.</li>
         <li data-i18n-html="s3_inv3"><strong>Concurrency cap</strong>: slots come from CPU affinity (cores − 1, cap 4). A CPU quota is not seen; set <code>MAX_CONCURRENT_INFERENCES</code> there.</li>
         <li data-i18n-html="s3_inv4"><strong>503 on queue overflow</strong> with <code>Retry-After</code>: clients retry with backoff (see Errors).</li>
         <li data-i18n-html="s3_inv5"><strong>Missing model never blocks startup</strong>: <code>/health</code> and <code>/api/v2/evaluate</code> answer 503, the other endpoints keep working.</li>
@@ -1270,7 +1270,7 @@ async def evaluate(audio: bytes, reference_text: str, user_id: str) -&gt; dict:
       <ul>
         <li data-i18n-html="s7_pit1"><strong>503 "v2 model is not available on this server."</strong>: the image was built without the model files. Set <code>V2_MODEL_REPO</code> as a build variable and rebuild; retrying will not help.</li>
         <li data-i18n-html="s7_pit2"><strong>Permanent 429 in production</strong>: you are keyed by IP. Enable <a href="#auth">internal microservice mode</a> and forward <code>X-End-User-Id</code>.</li>
-        <li data-i18n-html="s7_pit3"><strong>"Could not determine audio duration"</strong>: usually ffmpeg/ffprobe missing on the server. Install the system package.</li>
+        <li data-i18n-html="s7_pit3"><strong>MP3/OGG/WebM fail, WAV works</strong>: ffmpeg is missing or its sandbox kills it. The startup log then warns <code>MP3, OGG and WebM uploads will fail</code> with the reason.</li>
         <li data-i18n-html="s7_pit4"><strong>Slow responses or 504 on normal audio</strong>: a CPU-starved container, or a CPU quota the slot count does not see. Set <code>MAX_CONCURRENT_INFERENCES</code> and prefer whole-CPU limits.</li>
       </ul>
     </section>
@@ -1340,7 +1340,7 @@ docker run -d -p 8000:8000 \
 
       <h3 data-i18n="s8_verify_h">Verification after deploy</h3>
 <pre><code>docker exec pronun whoami            # → appuser (non-root)
-docker exec pronun which ffprobe     # → /usr/bin/ffprobe
+docker exec pronun which ffmpeg      # → /usr/bin/ffmpeg
 curl http://localhost:8000/health    # → {"status":"ok","version":"2.0.0","model_loaded":true}
 curl http://localhost:8000/api/v1/model-info | jq</code></pre>
 
@@ -1543,7 +1543,7 @@ curl http://localhost:8000/api/v1/model-info | jq</code></pre>
         s3_lead: "One <code>POST /api/v2/evaluate</code> request runs these stages in a single worker process. Concurrency is bound by an <code>asyncio.Semaphore</code>; when the queue is full the request gets 503.",
         s3_invariants_h: "Key invariants",
         s3_inv1: "<strong>Single worker only</strong>: startup fails if several workers are configured, because each worker loads its own copy of the model.",
-        s3_inv2: "<strong>Pre-decode duration check</strong>: ffprobe (or <code>soundfile</code> for WAV/FLAC) rejects audio over 30 s before the full decode.",
+        s3_inv2: "<strong>Bounded decode</strong>: WAV/FLAC length is read from the header before decoding; MP3/OGG/WebM go through a sandboxed ffmpeg (memory and CPU caps, local files only, fixed demuxer) that stops after 31 s. Audio over 30 s is rejected.",
         s3_inv3: "<strong>Concurrency cap</strong>: slots come from CPU affinity (cores − 1, cap 4). A CPU quota is not seen; set <code>MAX_CONCURRENT_INFERENCES</code> there.",
         s3_inv4: "<strong>503 on queue overflow</strong> with <code>Retry-After</code>: clients retry with backoff (see Errors).",
         s3_inv5: "<strong>Missing model never blocks startup</strong>: <code>/health</code> and <code>/api/v2/evaluate</code> answer 503, the other endpoints keep working.",
@@ -1636,7 +1636,7 @@ curl http://localhost:8000/api/v1/model-info | jq</code></pre>
         s7_pitfalls_h: "Common pitfalls",
         s7_pit1: "<strong>503 \"v2 model is not available on this server.\"</strong>: the image was built without the model files. Set <code>V2_MODEL_REPO</code> as a build variable and rebuild; retrying will not help.",
         s7_pit2: "<strong>Permanent 429 in production</strong>: you are keyed by IP. Enable <a href=\"#auth\">internal microservice mode</a> and forward <code>X-End-User-Id</code>.",
-        s7_pit3: "<strong>\"Could not determine audio duration\"</strong>: usually ffmpeg/ffprobe missing on the server. Install the system package.",
+        s7_pit3: "<strong>MP3/OGG/WebM fail, WAV works</strong>: ffmpeg is missing or its sandbox kills it. The startup log then warns <code>MP3, OGG and WebM uploads will fail</code> with the reason.",
         s7_pit4: "<strong>Slow responses or 504 on normal audio</strong>: a CPU-starved container, or a CPU quota the slot count does not see. Set <code>MAX_CONCURRENT_INFERENCES</code> and prefer whole-CPU limits.",
         s8_h2: "Deployment",
         s8_lead: "One container serves the API. The three model files come from a Hugging Face repo at build time and are baked into the image, so no volume is needed. Two build paths:",
@@ -1712,7 +1712,7 @@ curl http://localhost:8000/api/v1/model-info | jq</code></pre>
         s3_lead: "Một request <code>POST /api/v2/evaluate</code> chạy qua các bước này trong một tiến trình worker duy nhất. Số request chạy đồng thời bị giới hạn bằng <code>asyncio.Semaphore</code>; khi hàng đợi đầy, request nhận 503.",
         s3_invariants_h: "Bất biến chính",
         s3_inv1: "<strong>Chỉ một worker</strong>: khởi động sẽ lỗi nếu cấu hình nhiều worker, vì mỗi worker nạp một bản model riêng.",
-        s3_inv2: "<strong>Kiểm tra thời lượng trước khi giải mã</strong>: ffprobe (hoặc <code>soundfile</code> với WAV/FLAC) từ chối âm thanh dài hơn 30 s trước khi giải mã toàn bộ.",
+        s3_inv2: "<strong>Giải mã có giới hạn</strong>: độ dài WAV/FLAC được đọc từ header trước khi giải mã; MP3/OGG/WebM đi qua ffmpeg trong sandbox (giới hạn bộ nhớ và CPU, chỉ file cục bộ, demuxer cố định) và dừng sau 31 s. Âm thanh dài hơn 30 s bị từ chối.",
         s3_inv3: "<strong>Giới hạn đồng thời</strong>: số slot tính từ CPU affinity (số lõi − 1, tối đa 4). Giới hạn CPU quota không được nhận ra; khi đó hãy đặt <code>MAX_CONCURRENT_INFERENCES</code>.",
         s3_inv4: "<strong>503 khi hàng đợi đầy</strong>, kèm <code>Retry-After</code>: client thử lại với backoff (xem phần Lỗi).",
         s3_inv5: "<strong>Thiếu model không chặn khởi động</strong>: <code>/health</code> và <code>/api/v2/evaluate</code> trả về 503, các endpoint khác vẫn chạy.",
@@ -1805,7 +1805,7 @@ curl http://localhost:8000/api/v1/model-info | jq</code></pre>
         s7_pitfalls_h: "Lỗi thường gặp",
         s7_pit1: "<strong>503 \"v2 model is not available on this server.\"</strong>: image được build mà không có tệp model. Đặt <code>V2_MODEL_REPO</code> làm biến build rồi build lại; thử lại request không giúp được gì.",
         s7_pit2: "<strong>429 liên tục trên production</strong>: bạn đang bị khóa theo IP. Bật <a href=\"#auth\">chế độ microservice nội bộ</a> và chuyển tiếp <code>X-End-User-Id</code>.",
-        s7_pit3: "<strong>\"Could not determine audio duration\"</strong>: thường do máy chủ thiếu ffmpeg/ffprobe. Hãy cài gói hệ thống.",
+        s7_pit3: "<strong>MP3/OGG/WebM lỗi, WAV vẫn chạy</strong>: máy chủ thiếu ffmpeg hoặc sandbox chặn nó. Khi đó log khởi động cảnh báo <code>MP3, OGG and WebM uploads will fail</code> kèm lý do.",
         s7_pit4: "<strong>Phản hồi chậm hoặc 504 với âm thanh bình thường</strong>: container thiếu CPU, hoặc CPU quota mà số slot không nhận ra. Đặt <code>MAX_CONCURRENT_INFERENCES</code> và ưu tiên giới hạn theo số CPU nguyên.",
         s8_h2: "Triển khai",
         s8_lead: "Một container phục vụ API. Ba tệp model được tải từ một repo Hugging Face lúc build và đóng gói sẵn vào image, nên không cần volume. Hai cách build:",
@@ -1881,7 +1881,7 @@ curl http://localhost:8000/api/v1/model-info | jq</code></pre>
         s3_lead: "一次 <code>POST /api/v2/evaluate</code> 请求在单个 worker 进程中依次经过以下阶段。并发由 <code>asyncio.Semaphore</code> 限制；队列满时请求得到 503。",
         s3_invariants_h: "关键约束",
         s3_inv1: "<strong>只能单 worker</strong>：配置多个 worker 时启动失败，因为每个 worker 都会加载一份自己的模型。",
-        s3_inv2: "<strong>解码前检查时长</strong>：ffprobe（WAV/FLAC 用 <code>soundfile</code>）在完整解码前拒绝超过 30 秒的音频。",
+        s3_inv2: "<strong>有界解码</strong>：WAV/FLAC 在解码前从文件头读取时长；MP3/OGG/WebM 经由沙箱中的 ffmpeg（限制内存和 CPU、仅本地文件、固定 demuxer），解码到 31 秒即停止。超过 30 秒的音频会被拒绝。",
         s3_inv3: "<strong>并发上限</strong>：槽位数由 CPU affinity 计算（核数 − 1，最多 4）。CPU 配额无法被感知，此时请设置 <code>MAX_CONCURRENT_INFERENCES</code>。",
         s3_inv4: "<strong>队列溢出返回 503</strong>，并带 <code>Retry-After</code>：客户端应带退避重试（见错误处理）。",
         s3_inv5: "<strong>缺少模型不会阻止启动</strong>：<code>/health</code> 和 <code>/api/v2/evaluate</code> 返回 503，其他端点照常工作。",
@@ -1974,7 +1974,7 @@ curl http://localhost:8000/api/v1/model-info | jq</code></pre>
         s7_pitfalls_h: "常见问题",
         s7_pit1: "<strong>503 \"v2 model is not available on this server.\"</strong>：镜像构建时没有模型文件。把 <code>V2_MODEL_REPO</code> 设为构建变量并重新构建；重试请求无济于事。",
         s7_pit2: "<strong>生产环境持续 429</strong>：你正按 IP 计键。启用<a href=\"#auth\">内部微服务模式</a>并转发 <code>X-End-User-Id</code>。",
-        s7_pit3: "<strong>\"Could not determine audio duration\"</strong>：通常是服务器缺少 ffmpeg/ffprobe。请安装系统软件包。",
+        s7_pit3: "<strong>MP3/OGG/WebM 失败，WAV 正常</strong>：服务器缺少 ffmpeg，或沙箱终止了它。此时启动日志会警告 <code>MP3, OGG and WebM uploads will fail</code> 并给出原因。",
         s7_pit4: "<strong>正常音频响应慢或 504</strong>：容器 CPU 不足，或存在槽位计算感知不到的 CPU 配额。设置 <code>MAX_CONCURRENT_INFERENCES</code>，并优先使用整数 CPU 限制。",
         s8_h2: "部署",
         s8_lead: "一个容器提供 API。三个模型文件在构建时从 Hugging Face 仓库下载并打包进镜像，因此不需要卷。两种构建方式：",
@@ -2050,7 +2050,7 @@ curl http://localhost:8000/api/v1/model-info | jq</code></pre>
         s3_lead: "1 回の <code>POST /api/v2/evaluate</code> リクエストは、単一のワーカープロセス内でこれらの段階を実行します。同時実行数は <code>asyncio.Semaphore</code> で制限され、キューが満杯のときは 503 が返ります。",
         s3_invariants_h: "主な不変条件",
         s3_inv1: "<strong>ワーカーは 1 つだけ</strong>: 各ワーカーがモデルを個別にロードするため、複数ワーカーを設定すると起動に失敗します。",
-        s3_inv2: "<strong>デコード前の長さチェック</strong>: ffprobe (WAV/FLAC は <code>soundfile</code>) が、完全なデコードの前に 30 秒を超える音声を拒否します。",
+        s3_inv2: "<strong>上限付きデコード</strong>: WAV/FLAC はデコード前にヘッダーから長さを読みます。MP3/OGG/WebM はサンドボックス内の ffmpeg (メモリと CPU の上限、ローカルファイルのみ、demuxer 固定) を通り、31 秒で止まります。30 秒を超える音声は拒否されます。",
         s3_inv3: "<strong>同時実行の上限</strong>: スロット数は CPU affinity から決まります (コア数 − 1、最大 4)。CPU クォータは認識されないので、その場合は <code>MAX_CONCURRENT_INFERENCES</code> を設定してください。",
         s3_inv4: "<strong>キューが溢れると 503</strong> と <code>Retry-After</code>: クライアントはバックオフ付きでリトライします (エラーの節を参照)。",
         s3_inv5: "<strong>モデルがなくても起動は止まらない</strong>: <code>/health</code> と <code>/api/v2/evaluate</code> は 503 を返し、他のエンドポイントは動き続けます。",
@@ -2143,7 +2143,7 @@ curl http://localhost:8000/api/v1/model-info | jq</code></pre>
         s7_pitfalls_h: "よくある落とし穴",
         s7_pit1: "<strong>503 \"v2 model is not available on this server.\"</strong>: モデルファイルなしでイメージがビルドされています。<code>V2_MODEL_REPO</code> をビルド変数に設定して再ビルドしてください。リトライでは直りません。",
         s7_pit2: "<strong>本番で 429 が続く</strong>: IP でキー付けされています。<a href=\"#auth\">内部マイクロサービスモード</a>を有効にして <code>X-End-User-Id</code> を転送してください。",
-        s7_pit3: "<strong>\"Could not determine audio duration\"</strong>: 多くはサーバーに ffmpeg/ffprobe がないためです。システムパッケージをインストールしてください。",
+        s7_pit3: "<strong>MP3/OGG/WebM が失敗し WAV は動く</strong>: ffmpeg がないか、サンドボックスが ffmpeg を止めています。その場合、起動ログに理由付きで <code>MP3, OGG and WebM uploads will fail</code> の警告が出ます。",
         s7_pit4: "<strong>普通の音声で遅い、または 504</strong>: CPU 不足のコンテナか、スロット数が認識しない CPU クォータです。<code>MAX_CONCURRENT_INFERENCES</code> を設定し、整数 CPU の制限を使ってください。",
         s8_h2: "デプロイ",
         s8_lead: "1 つのコンテナが API を提供します。3 つのモデルファイルはビルド時に Hugging Face リポジトリから取得してイメージに組み込むので、ボリュームは不要です。ビルド方法は 2 つ:",
@@ -2219,7 +2219,7 @@ curl http://localhost:8000/api/v1/model-info | jq</code></pre>
         s3_lead: "Una petición <code>POST /api/v2/evaluate</code> recorre estas etapas en un único proceso worker. La concurrencia está limitada por un <code>asyncio.Semaphore</code>; cuando la cola está llena, la petición recibe 503.",
         s3_invariants_h: "Invariantes clave",
         s3_inv1: "<strong>Un solo worker</strong>: el arranque falla si se configuran varios workers, porque cada worker carga su propia copia del modelo.",
-        s3_inv2: "<strong>Comprobación de duración antes de decodificar</strong>: ffprobe (o <code>soundfile</code> para WAV/FLAC) rechaza audio de más de 30 s antes de la decodificación completa.",
+        s3_inv2: "<strong>Decodificación acotada</strong>: la duración de WAV/FLAC se lee de la cabecera antes de decodificar; MP3/OGG/WebM pasan por un ffmpeg aislado (límites de memoria y CPU, solo archivos locales, demuxer fijo) que se detiene a los 31 s. El audio de más de 30 s se rechaza.",
         s3_inv3: "<strong>Límite de concurrencia</strong>: los slots salen de la afinidad de CPU (núcleos − 1, máximo 4). Una cuota de CPU no se detecta; en ese caso define <code>MAX_CONCURRENT_INFERENCES</code>.",
         s3_inv4: "<strong>503 cuando la cola se desborda</strong>, con <code>Retry-After</code>: los clientes reintentan con backoff (ver Errores).",
         s3_inv5: "<strong>La falta del modelo nunca bloquea el arranque</strong>: <code>/health</code> y <code>/api/v2/evaluate</code> responden 503 y los demás endpoints siguen funcionando.",
@@ -2312,7 +2312,7 @@ curl http://localhost:8000/api/v1/model-info | jq</code></pre>
         s7_pitfalls_h: "Errores comunes",
         s7_pit1: "<strong>503 \"v2 model is not available on this server.\"</strong>: la imagen se construyó sin los archivos del modelo. Define <code>V2_MODEL_REPO</code> como variable de compilación y vuelve a construir; reintentar no sirve.",
         s7_pit2: "<strong>429 permanente en producción</strong>: la clave es tu IP. Activa el <a href=\"#auth\">modo de microservicio interno</a> y reenvía <code>X-End-User-Id</code>.",
-        s7_pit3: "<strong>\"Could not determine audio duration\"</strong>: normalmente falta ffmpeg/ffprobe en el servidor. Instala el paquete del sistema.",
+        s7_pit3: "<strong>MP3/OGG/WebM fallan y WAV funciona</strong>: falta ffmpeg o su sandbox lo detiene. El log de arranque avisa entonces <code>MP3, OGG and WebM uploads will fail</code> con el motivo.",
         s7_pit4: "<strong>Respuestas lentas o 504 con audio normal</strong>: un contenedor sin CPU suficiente, o una cuota de CPU que el número de slots no detecta. Define <code>MAX_CONCURRENT_INFERENCES</code> y prefiere límites de CPU enteros.",
         s8_h2: "Despliegue",
         s8_lead: "Un contenedor sirve la API. Los tres archivos del modelo se descargan de un repositorio de Hugging Face al construir y quedan dentro de la imagen, así que no hace falta un volumen. Dos formas de construir:",

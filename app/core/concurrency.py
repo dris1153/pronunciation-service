@@ -5,32 +5,51 @@ run concurrently. Requests beyond the limit are queued; if the queue wait
 exceeds :data:`Settings.inference_queue_timeout_sec`, callers receive an
 HTTP 503 with ``Retry-After`` (Phase 02 / Finding 2 + queue-timeout).
 
-CPU-detection respects cgroup quotas via :func:`os.sched_getaffinity` so
+CPU detection uses the affinity mask and a cgroup v2 CPU quota, so
 multi-tenant containers do not over-allocate (Finding 2).
 """
 from __future__ import annotations
 
 import asyncio
+import math
 import os
 from contextlib import asynccontextmanager
 from functools import lru_cache
+from pathlib import Path
 
 from fastapi import HTTPException
 from loguru import logger
 
 from app.core.constants import MAX_CONCURRENT_INFERENCES_CAP
 
+_CPU_MAX = Path("/sys/fs/cgroup/cpu.max")
+
+
+def _cgroup_cpu_limit() -> int | None:
+    """CPUs granted by a cgroup v2 quota (Docker ``--cpus``, Coolify limit), rounded up.
+
+    None when there is no quota (``max``, no cgroup v2 file, Windows).
+    """
+    try:
+        quota, period = _CPU_MAX.read_text().split()[:2]
+        return None if quota == "max" else max(1, math.ceil(int(quota) / int(period)))
+    except (OSError, ValueError):
+        return None
+
 
 def _affinity_cpus() -> int:
-    """Cores this process may run on.
+    """Cores this process may use: the affinity mask, capped by a cgroup CPU quota.
 
-    ``sched_getaffinity`` honours cgroup CPU pinning on Linux. Falls back to
+    A quota does not shrink the affinity mask, so without the cap 2 threads
+    would run under a 1-CPU quota and get throttled. Falls back to
     ``cpu_count()`` on platforms without affinity support (macOS, Windows).
     """
     try:
-        return len(os.sched_getaffinity(0))
+        cpus = len(os.sched_getaffinity(0))
     except (AttributeError, OSError):
-        return os.cpu_count() or 1
+        cpus = os.cpu_count() or 1
+    limit = _cgroup_cpu_limit()
+    return min(cpus, limit) if limit else cpus
 
 
 def _detect_available_cpus() -> int:
